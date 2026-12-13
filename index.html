@@ -473,6 +473,16 @@ function drawBloom(cx,cy,o,b){const e=clamp((o-.08)/.92,0,1),E=e*e*(3-2*e);
   ctx.save();ctx.translate(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);ctx.rotate(a+Math.PI/2+.28*t);ctx.scale(sc*wx_,Math.max(.14,Math.abs(sy))*(front?1:-1)*sc);ctx.imageSmoothingEnabled=false;ctx.drawImage(q.im,-(q.im.width>>1),-q.im.height);if(b.fl>0&&front){ctx.globalAlpha=.5;ctx.drawImage(q.wh,-(q.im.width>>1),-q.im.height)}ctx.restore()}};
  ring(8,11,-Math.PI/2,true,0,1.3,.82);ring(6,7,-Math.PI/2+Math.PI/6,true,.12,1.15,.88);ring(5,3.5,-Math.PI/2+Math.PI/5,false,.26,1.1,.95);
  if(E>.35){ctx.fillStyle=`rgba(255,120,190,${.55*E})`;circle(cx,cy,6*E+1);ctx.fillStyle=`rgba(255,235,245,${.8*E})`;circle(cx,cy,2.5*E+.5);if(b.fl>0){ctx.fillStyle='#fff';circle(cx,cy,5)}}}
+function drawHeal(bx,by,b){if(G.ph!='boss'||!b.pods.length||b.hp>=b.max)return;const tx_=bx+2,ty_=by-22;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(const q of b.pods){const x0=bx+PODS[q.i][0],y0=by+PODS[q.i][1]-4,mx=(x0+tx_)/2+(PODS[q.i][0]<0?-26:26),my=(y0+ty_)/2+6;
+  const pu=.5+.5*Math.sin(G.t*6+q.i);ctx.fillStyle=`rgba(110,255,120,${.18+.14*pu})`;circle(x0,y0+4,9+pu*2);
+  ctx.strokeStyle='rgba(120,255,140,.16)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(mx,my,tx_,ty_);ctx.stroke();
+  for(let j=0;j<5;j++){const u=(G.t*.9+j/5+q.i*.17)%1,m=1-u,px=m*m*x0+2*m*u*mx+u*u*tx_,py=m*m*y0+2*m*u*my+u*u*ty_,a=Math.sin(u*Math.PI);
+   ctx.fillStyle=`rgba(110,255,120,${.6*a})`;circle(px,py,4.2);ctx.fillStyle=`rgba(230,255,230,${a})`;circle(px,py,1.8)}}
+ const pu=.5+.5*Math.sin(G.t*9);ctx.fillStyle=`rgba(110,255,120,${.1+.1*pu})`;circle(tx_,ty_,10+pu*4);
+ ctx.restore();
+ if(Math.floor(G.t*1.6)!==b.hpT){b.hpT=Math.floor(G.t*1.6);G.fx.push({x:wx(tx_+rnd(-16,16)),y:ty_-6,vx:0,vy:-22,l:.9,m:.9,c:'#7ee06e',k:'txt',s:'+'+Math.round(b.pods.length*1.2)})}}
 function drawHorror(bx,by,b){const o=b.mo,p={x:bx,y:by},hd=HEADS(p),glow=b.atk&&b.atk.k=='maw'&&b.atk.t<1.2,s=G.ship,ssx=sxOf(s.x);
  ctx.fillStyle=`rgba(255,40,90,${.06+.03*Math.sin(G.t*3)})`;circle(bx+8,by+4,84);
  hd.forEach((h,i)=>{const x0=bx-45,y0=by+(i?45:-51);tent(x0,y0,(x0+h.x)/2+6,(y0+h.y)/2+(i?14:-14),h.x+15,h.y+9)});
@@ -480,6 +490,7 @@ function drawHorror(bx,by,b){const o=b.mo,p={x:bx,y:by},hd=HEADS(p),glow=b.atk&&
  const cx=bx,cy=by+30;
  drawBloom(cx,cy,o,b);
  for(let i=0;i<4;i++){const q=b.pods.find(z=>z.i==i),x=bx+PODS[i][0],y=by+PODS[i][1];if(q)pod(x,y,q);else emptyPod(x,y)}
+ drawHeal(bx,by,b);
  hd.forEach(h=>{const an=Math.atan2(s.y-h.y,ssx-h.x);let r=Math.atan2(Math.sin(an-Math.PI),Math.cos(an-Math.PI));r=clamp(r,-.6,.6);ctx.save();ctx.translate(h.x,h.y);ctx.rotate(r);spr('trap',-13,-23,0);if(glow){ctx.fillStyle=`rgba(255,80,170,${.5+.3*Math.sin(G.t*20)})`;circle(0,0,6)}ctx.restore()});
  if(b.atk&&b.atk.k=='artil'&&b.atk.t<1)CANN(p).forEach(c=>{ctx.fillStyle=`rgba(255,80,100,${.4+.3*Math.sin(G.t*25)})`;circle(c.x,c.y,4)})}
 function drawQueen(b,p){
