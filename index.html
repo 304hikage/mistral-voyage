@@ -165,6 +165,7 @@ function stopBGM(){BGM.cur=null}
 function schedBGM(){if(!AC||!MG||!BGM.cur)return;let S_=SONGS[BGM.cur];if(BGM.next<AC.currentTime)BGM.next=AC.currentTime+.06;
  while(BGM.next<AC.currentTime+.2){const len=S_.tracks[0].len;if(!S_.loop&&BGM.step>=len){BGM.cur=S_.next||null;BGM.step=0;if(!BGM.cur)return;S_=SONGS[BGM.cur]}
   const st=60/S_.bpm/S_.spb/BGM.rate,i=BGM.step%S_.tracks[0].len;if(!mute)for(const tr of S_.tracks)for(const e of tr.at[i]||[])inst(tr.ins,e.f,BGM.next,e.len*st,tr.v,e.acc);BGM.step++;BGM.next+=st}}
+function overSE(){if(!AC||mute)return;const t=AC.currentTime+.05;[['E5',0,.38],['D5',.4,.38],['C5',.8,.38],['B4',1.2,.38],['A4',1.6,1.8]].forEach(([n,o,d])=>{inst('bell',NOTE(n),t+o,d,.12);inst('str',NOTE(n)/2,t+o,d,.03)});inst('pad',NOTE('A3'),t,3.4,.03);inst('pad',NOTE('C4'),t,3.4,.03);inst('pad',NOTE('E4'),t+.8,2.6,.025);inst('timp',0,t+1.6,1,.35,true)}
 function jingle(){if(!AC||mute)return;const t=AC.currentTime+.02;[['G4',0,.12],['C5',.11,.12],['E5',.22,.12],['G5',.33,.5]].forEach(([n,o,d])=>{inst('brass',NOTE(n),t+o,d,.05);inst('bell',NOTE(n)*2,t+o,d,.03)});inst('timp',0,t+.33,.5,.4,true)}
 
 /* ---------- game state ---------- */
@@ -269,7 +270,7 @@ const wx=sx=>wrap(G.cam+sx-W/2);
 const sxOf=x=>W/2+dW(x-G.cam);
 
 /* ---------- damage ---------- */
-function hurtShip(){const s=G.ship;if(s.inv>0||s.dead>0||G.ph!='play'&&G.ph!='boss')return;s.hp--;s.grab=null;G.shake=.8;sfx.boom();burst(s.x,s.y,'#ffffff',22,120);burst(s.x,s.y,'#ffd23f',16,90);s.lvl=Math.max(1,s.lvl-1);s.dead=1.3;if(G.boss&&G.boss.atk&&G.boss.atk.k=='grab')G.boss.atk.ph='back';if(s.hp<=0){s.dead=99;burst(s.x,s.y,'#ffd23f',30,140);sfx.boom();G.ph='over';G.wait=1;G.ship.grab=null;saveHi()}}
+function hurtShip(){const s=G.ship;if(s.inv>0||s.dead>0||G.ph!='play'&&G.ph!='boss')return;s.hp--;s.grab=null;G.shake=.8;sfx.boom();burst(s.x,s.y,'#ffffff',22,120);burst(s.x,s.y,'#ffd23f',16,90);s.lvl=Math.max(1,s.lvl-1);s.dead=1.3;if(G.boss&&G.boss.atk&&G.boss.atk.k=='grab')G.boss.atk.ph='back';if(s.hp<=0){s.dead=99;burst(s.x,s.y,'#ffd23f',30,140);sfx.boom();G.ph='over';G.wait=1;G.ship.grab=null;saveHi();stopBGM();setTimeout(overSE,700)}}
 function saveHi(){if(G.score>hi){hi=G.score;try{localStorage.setItem('mv_hi',hi)}catch(e){}}}
 function killEnemy(e){G.score+=e.sc;G.kills++;const col=ENC[e.k];splash(e.x,e.k=='dev'?GY-40:e.y,col,true);burst(e.x,e.y,col,e.k=='dev'?18:5,e.k=='dev'?140:80);if(e.k=='dev')(G.wr=G.wr||[]).push(e.x);{const c=KIND2INK[e.k];if(c&&(e.k!='leaf'||Math.random()<.6))inkDrop(e.x,e.k=='dev'?GY-60:e.y,c,e.k=='dev'?3:1)}e.k=='dev'?(sfx.boom(),setTimeout(jingle,350)):sfx.pop();popText(e.x,e.y-10,''+e.sc);
  if(e.k=='dev'){colorTo=Math.min(.32,colorTo+.08);G.items.push({k:'P',s:pType(),x:e.x,y:e.y-30,l:10,t:0});const n=devLeft()-1;banner(n?'吸色装置を こわした！':'吸色装置を すべて こわした！',n?'のこり '+n:'基地の 奥から 何かが 来る…',2);if(!n){G.wait=2.2;G.bossSoon=true}}
