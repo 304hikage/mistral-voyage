@@ -37,7 +37,7 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #12080d}
 </style>
 </head>
 <body>
-<div id="rot" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="4" fill="none" stroke="#ffd23f" stroke-width="4"/><circle cx="32" cy="43" r="2.5" fill="#ffd23f"/></svg><div>このゲームは 横画面 専用です<br>端末を 横向きに してください</div><small>横にすると 自動で つづきから 遊べます</small></div>
+<div id="rot" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="4" fill="none" stroke="#ffd23f" stroke-width="4"/><circle cx="32" cy="43" r="2.5" fill="#ffd23f"/></svg><div>このゲームは 横画面 専用です<br>端末を 横向きに してください</div><small>横にすると 自動で 続きから 遊べます</small></div>
 <header>
   <h1>ミストラル・ボヤージュ</h1>
   <p>試作版　STAGE 1 カーマイン・ガーデン</p>
@@ -51,8 +51,8 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #12080d}
   </div>
   <div class="help">
     <div><b>スマホ</b><p>画面の左側を指で押すとスティックが出て、ゴッチャ号が動きます。右側のSHOTボタンを押している間、弾が出ます。</p></div>
-    <div><b>パソコン</b><p>矢印キーかWASDで移動。ZかスペースでSHOT（押しっぱなしで連射）。Xでカラーショット、Cで色の切りかえ。Pで一時停止。</p></div>
-    <div><b>目的</b><p>画面は右へ進みます。吸色装置が出るとスクロールが止まるので、壊して先へ。4つ壊すと基地の女王が現れます。</p></div><div><b>P（ショット）</b><p>Pアイコンを取ると、その瞬間にショットが変わります（強さはLv1にもどる）。いまと同じPを取ると5段階まで強くなります。S＝ストレート、H＝ホーミング、W＝ワイド、B＝バリア（小さなバリアで敵の弾を防ぎながらストレート）。</p></div><div><b>カラーショット</b><p>敵は うばった色を まとっています。倒すと落ちる色のしずくを3つ集めると、Xキー（スマホは色ボタン）でカラーショット。撃つ色はCキー（スマホは⇄ボタン）で選びます。みどり＝つるでしばる、きいろ＝でんげき、ピンク＝花粉ばくはつ、あか＝あかい大波。</p></div>
+    <div><b>パソコン</b><p>矢印キーかWASDで移動。ZかスペースでSHOT（押しっぱなしで連射）。Xでカラーショット、Cで色の切り替え。Pで一時停止。</p></div>
+    <div><b>目的</b><p>画面は右へ進みます。吸色装置が出るとスクロールが止まるので、壊して先へ。4つ壊すと基地の女王が現れます。</p></div><div><b>P（ショット）</b><p>Pアイコンを取ると、その瞬間にショットが変わります（強さはLv1に戻る）。今と同じPを取ると5段階まで強くなります。S＝ストレート、H＝ホーミング、W＝ワイド、B＝バリア（小さなバリアで敵の弾を防ぎながらストレート）。</p></div><div><b>カラーショット</b><p>敵は奪った色を纏っています。倒すと落ちる色の雫を3つ集めると、Xキー（スマホは色ボタン）でカラーショット。撃つ色はCキー（スマホは⇄ボタン）で選びます。緑＝蔓で縛る、黄＝電撃、ピンク＝花粉爆発、赤＝赤い大波。</p></div>
     <div><b>吸い取りのツタ</b><p>捕まったら、画面かキーを連打して振りほどこう。奪われたものは、つぼみを撃つと取り返せます。</p></div>
   </div>
 </div>
@@ -188,7 +188,7 @@ function startGame(fromBoss){
  const keep=fromBoss?G.bossScore:0;
  newWorld('play');G.score=keep;colorT=colorTo=0;dark=darkTo=0;
  if(fromBoss){G.en=G.en.filter(e=>e.k!='dev');colorT=colorTo=.32;G.ship.lvl=2;startBoss()}
- else{banner('STAGE 1　カーマイン・ガーデン','コロール団の 吸色装置を 4つ こわせ！',3);playBGM('stage')}
+ else{banner('STAGE 1　カーマイン・ガーデン','コロール団の 吸色装置を 4つ 壊せ！',3);playBGM('stage')}
 }
 
 /* ---------- input ---------- */
@@ -214,7 +214,7 @@ cv.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q)return;
 const up=e=>{pts.delete(e.pointerId)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function stickV(){for(const q of pts.values())if(q.role=='stick'){let x=(q.x-q.bx)/PAD.R,y=(q.y-q.by)/PAD.R;const l=Math.hypot(x,y);if(l<.15)return{x:0,y:0,q};if(l>1){x/=l;y/=l}return{x,y,q}}return{x:0,y:0,q:null}}
 const holdA=()=>[...pts.values()].some(q=>q.role=='A');
-const INKC={g:'#3cc24a',y:'#ffd23f',p:'#ff6fae',r:'#d81b3c'},INKN={g:'つるの しばり',y:'でんげき',p:'花粉ばくはつ',r:'あかい 大波'},KIND2INK={leaf:'g',bee:'y',tur:'p',dev:'r'};
+const INKC={g:'#3cc24a',y:'#ffd23f',p:'#ff6fae',r:'#d81b3c'},INKN={g:'蔓の 縛り',y:'電撃',p:'花粉爆発',r:'赤い 大波'},KIND2INK={leaf:'g',bee:'y',tur:'p',dev:'r'};
 const INKO=['g','y','p','r'];
 function pickInk(){const s=G.ship;return s.ink[s.sel]>=3?s.sel:null}
 function cycleInk(){const s=G.ship;if(!['play','boss'].includes(G.ph)||G.dlg)return;s.sel=INKO[(INKO.indexOf(s.sel)+1)%4];tone(900,.04,'triangle',.03,1200);popText(s.x,s.y-18,INKN[s.sel]+'（'+s.ink[s.sel]+'）',INKC[s.sel])}
@@ -224,7 +224,7 @@ function dmgEnemy(e,d,col){if(e.dead)return;e.hp-=d;e.fl=.1;splash(e.x,e.y,col||
 function dmgBoss(d,col){const b=G.boss;if(!b||G.ph!='boss')return;const p=BP(),w=weak(b,p);b.hp-=d;b.fl=.12;splash(wx(w.x),w.y,col||'#ff3d8a',true);G.score+=Math.round(d*10);if(b.hp<=0)bossDown()}
 function hitTarget(t,d,col){const b=G.boss;if(t.e)dmgEnemy(t.e,d,col);else if(t.bit){if(!b.bits.includes(t.q))return;t.q.hp-=d;t.q.fl=.1;if(t.q.hp<=0)killBit(t.q)}else if(t.pod){if(!b.pods.includes(t.q))return;t.q.hp-=d;t.q.fl=.1;if(t.q.hp<=0){const p=BP();freePod(t.q,p.x+PODS[t.q.i][0],p.y+PODS[t.q.i][1])}}else if(t.boss)dmgBoss(d*2,col)}
 function colorShot(){const s=G.ship;if(s.dead>0||s.grab||!['play','boss'].includes(G.ph))return;const c=pickInk();
- if(!c){popText(s.x,s.y-16,INKN[s.sel]+'：しずくが たりない（'+s.ink[s.sel]+'/3）','#dddddd');tone(220,.12,'square',.03);return}
+ if(!c){popText(s.x,s.y-16,INKN[s.sel]+'：雫が 足りない（'+s.ink[s.sel]+'/3）','#dddddd');tone(220,.12,'square',.03);return}
  s.ink[c]-=3;popText(s.x,s.y-18,INKN[c]+'！',INKC[c]);const T=targets(),ssx=sxOf(s.x);
  if(c=='g'){sfx.vine();let n=0;for(const t of T){const tsx=sxOf(t.x);if(Math.hypot(tsx-ssx,t.y-s.y)>230||n>=9)continue;n++;G.fx.push({k:'vine',x:s.x,y:s.y,tx:t.x,ty:t.y,vx:0,vy:0,l:.5,m:.5});if(t.e){t.e.bind=3.2}if(t.boss){G.boss.bind=2.6}hitTarget(t,2,INKC.g)}if(!n)G.fx.push({k:'vine',x:s.x,y:s.y,tx:wrap(s.x+180),ty:s.y,vx:0,vy:0,l:.5,m:.5})}
  else if(c=='y'){sfx.zap();const pts=[[s.x,s.y]];let cx=ssx,cy=s.y,left=T.slice();for(let h=0;h<7;h++){let bi=-1,bd=h?170:280;left.forEach((t,i)=>{const d=Math.hypot(sxOf(t.x)-cx,t.y-cy);if(d<bd){bd=d;bi=i}});if(bi<0)break;const t=left.splice(bi,1)[0];pts.push([t.x,t.y]);cx=sxOf(t.x);cy=t.y;hitTarget(t,t.boss?4:4,INKC.y)}if(pts.length==1)pts.push([wrap(s.x+200),s.y+rnd(-20,20)]);G.fx.push({k:'zap',x:s.x,y:s.y,pts,vx:0,vy:0,l:.4,m:.4});G.shake=Math.max(G.shake,.3)}
@@ -242,9 +242,9 @@ function fireShot(s){const L=Math.min(3,s.lvl),pw=s.lvl>=5?1.7:s.lvl>=4?1.35:1,b
 const barCap=s=>1+s.lvl;
 function homeTarget(p){let best=null,bd=1e9;for(const t of targets()){if(t.boss&&!t.open)continue;const dx=dW(t.x-p.x),dy=t.y-p.y;const d=Math.hypot(dx,dy)+(dx<-20?160:0);if(d<bd){bd=d;best=t}}return best}
 function pickup(it){const s=G.ship;
- if(it.k=='ink'){s.ink[it.c]=Math.min(9,s.ink[it.c]+1);s.lastInk=it.c;if(s.ink[s.sel]<3&&s.ink[it.c]>=3)s.sel=it.c;sfx.drop();if(!G.inkHint){G.inkHint=1;G.hintT=3;G.hintS='色の しずく！ 3つで X（色ボタン）カラーショット　C（⇄）で 色を えらぶ'}else if(s.ink[it.c]==3)popText(s.x,s.y-16,'カラーショット OK','#ffd23f');return}
+ if(it.k=='ink'){s.ink[it.c]=Math.min(9,s.ink[it.c]+1);s.lastInk=it.c;if(s.ink[s.sel]<3&&s.ink[it.c]>=3)s.sel=it.c;sfx.drop();if(!G.inkHint){G.inkHint=1;G.hintT=3;G.hintS='色の 雫！ 3つで X（色ボタン）カラーショット　C（⇄）で 色を 選ぶ'}else if(s.ink[it.c]==3)popText(s.x,s.y-16,'カラーショット OK','#ffd23f');return}
  sfx.item();
- if(it.k=='P'){const T=it.s||'S';if(T!=s.shot){s.shot=T;s.lvl=1;s.bar=T=='B'?1:0;popText(s.x,s.y-14,SHOTS[T].n+'！（Lv1）',SHOTS[T].c)}else if(s.lvl<MAXLV){s.lvl++;popText(s.x,s.y-14,s.lvl>=4?SHOTS[T].n+' いりょく UP':'POWER UP',s.lvl>=4?SHOTS[T].c:'#ffd23f')}else{G.score+=1000;popText(s.x,s.y-14,'MAX 1000','#ffd23f')}}
+ if(it.k=='P'){const T=it.s||'S';if(T!=s.shot){s.shot=T;s.lvl=1;s.bar=T=='B'?1:0;popText(s.x,s.y-14,SHOTS[T].n+'！（Lv1）',SHOTS[T].c)}else if(s.lvl<MAXLV){s.lvl++;popText(s.x,s.y-14,s.lvl>=4?SHOTS[T].n+' 威力 UP':'POWER UP',s.lvl>=4?SHOTS[T].c:'#ffd23f')}else{G.score+=1000;popText(s.x,s.y-14,'MAX 1000','#ffd23f')}}
  else{s.hp=Math.min(5,s.hp+1);popText(s.x,s.y-14,'LIFE UP','#ff5b7a')}}
 function pType(){const s=G.ship;if(Math.random()<.4)return s.shot;const A=['S','H','W','B'].filter(t=>t!=s.shot);return A[Math.floor(Math.random()*A.length)]}
 function inkDrop(x,y,c,n=1){for(let i=0;i<n;i++)G.items.push({k:'ink',c,x:wrap(x+rnd(-6,6)),y,vx:rnd(-50,50),vy:rnd(-80,-40),l:9,t:Math.random()*3})}
@@ -255,7 +255,7 @@ function act(){
  if(G.ph=='clear'&&G.wait<=0){newWorld('title');colorT=colorTo=0;dark=darkTo=0;return}
  if(G.ph=='over'&&G.wait<=0){startGame(G.bossReached)}
 }
-function togglePause(){if(!['play','boss'].includes(G.ph))return;paused=!paused;document.getElementById('bPause').textContent=paused?'つづける':'一時停止'}
+function togglePause(){if(!['play','boss'].includes(G.ph))return;paused=!paused;document.getElementById('bPause').textContent=paused?'続ける':'一時停止'}
 document.getElementById('bPause').onclick=()=>{initAudio();togglePause()};
 document.getElementById('bSound').onclick=e=>{initAudio();mute=!mute;e.currentTarget.textContent=mute?'音：OFF':'音：ON'};
 document.getElementById('bFull').onclick=()=>{const el=document.querySelector('.stage');try{const p=(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);p&&p.then&&p.then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})}catch(e){}};
@@ -273,12 +273,12 @@ const sxOf=x=>W/2+dW(x-G.cam);
 function hurtShip(){const s=G.ship;if(s.inv>0||s.dead>0||G.ph!='play'&&G.ph!='boss')return;s.hp--;s.grab=null;G.shake=.8;sfx.boom();burst(s.x,s.y,'#ffffff',22,120);burst(s.x,s.y,'#ffd23f',16,90);s.lvl=Math.max(1,s.lvl-1);s.dead=1.3;if(G.boss&&G.boss.atk&&G.boss.atk.k=='grab')G.boss.atk.ph='back';if(s.hp<=0){s.dead=99;burst(s.x,s.y,'#ffd23f',30,140);sfx.boom();G.ph='over';G.wait=1;G.ship.grab=null;saveHi();stopBGM();setTimeout(overSE,700)}}
 function saveHi(){if(G.score>hi){hi=G.score;try{localStorage.setItem('mv_hi',hi)}catch(e){}}}
 function killEnemy(e){G.score+=e.sc;G.kills++;const col=ENC[e.k];splash(e.x,e.k=='dev'?GY-40:e.y,col,true);burst(e.x,e.y,col,e.k=='dev'?18:5,e.k=='dev'?140:80);if(e.k=='dev')(G.wr=G.wr||[]).push(e.x);{const c=KIND2INK[e.k];if(c&&(e.k!='leaf'||Math.random()<.6))inkDrop(e.x,e.k=='dev'?GY-60:e.y,c,e.k=='dev'?3:1)}e.k=='dev'?(sfx.boom(),setTimeout(jingle,350)):sfx.pop();popText(e.x,e.y-10,''+e.sc);
- if(e.k=='dev'){colorTo=Math.min(.32,colorTo+.08);G.items.push({k:'P',s:pType(),x:e.x,y:e.y-30,l:10,t:0});const n=devLeft()-1;banner(n?'吸色装置を こわした！':'吸色装置を すべて こわした！',n?'のこり '+n:'基地の 奥から 何かが 来る…',2);if(!n){G.wait=2.2;G.bossSoon=true}}
+ if(e.k=='dev'){colorTo=Math.min(.32,colorTo+.08);G.items.push({k:'P',s:pType(),x:e.x,y:e.y-30,l:10,t:0});const n=devLeft()-1;banner(n?'吸色装置を 壊した！':'吸色装置を 全て 壊した！',n?'残り '+n:'基地の 奥から 何かが 来る…',2);if(!n){G.wait=2.2;G.bossSoon=true}}
  else if(G.kills%9==0)G.items.push({k:'P',s:pType(),x:e.x,y:e.y,l:9,t:0})}
 
 /* ---------- boss ---------- */
 function startBoss(){G.lock=true;G.bossReached=true;G.bossScore=G.score;G.en.forEach(e=>{if(e.k!='tur')burst(e.x,e.y,'#cccccc',6,50)});G.en=G.en.filter(e=>e.k=='tur'&&Math.abs(dW(e.x-G.cam))>W);G.eb=[];
- G.boss={form:1,hp:110,max:110,sx:W+130,sy:118,t:0,atk:null,at:1.2,seq:0,fl:0,mo:1,pods:[],bitT:0,bits:[0,1,2].map(i=>({a:i*2.094,hp:5,x:W+130,y:118,f:rnd(1.5,3),fl:0}))};G.ph='bossIn';sfx.warn();playBGM('boss');banner('WARNING','カーマイン・ガーデンの 女王が あらわれた',2.4)}
+ G.boss={form:1,hp:110,max:110,sx:W+130,sy:118,t:0,atk:null,at:1.2,seq:0,fl:0,mo:1,pods:[],bitT:0,bits:[0,1,2].map(i=>({a:i*2.094,hp:5,x:W+130,y:118,f:rnd(1.5,3),fl:0}))};G.ph='bossIn';sfx.warn();playBGM('boss');banner('WARNING','カーマイン・ガーデンの 女王が 現れた',2.4)}
 const BP=()=>{const b=G.boss;return{x:b.sx,y:b.sy+Math.sin(b.t*1.1)*14}};
 function weak(b,p){return b.form==1?{x:p.x,y:p.y+40,r:10,open:true}:{x:p.x,y:p.y+30,r:9,open:b.mo>.45}}
 const PODS=[[-30,44],[-11,55],[21,56],[44,46]];
@@ -288,12 +288,12 @@ const CANN=p=>[{x:p.x-57,y:p.y-16},{x:p.x+72,y:p.y-12}];
 function steal(){const s=G.ship,b=G.boss;let it=null;if(s.lvl>1){it={k:'P',n:s.lvl-1};s.lvl=1}else if(s.hp>1){it={k:'H',n:1};s.hp--}
  if(!it)return;let pd=b.pods.length?b.pods[Math.floor(Math.random()*b.pods.length)]:null;
  if(!pd){const i=[0,1,2,3].find(i=>!b.pods.some(q=>q.i==i))??0;pd={i,hp:6,fl:0,st:[]};b.pods.push(pd)}
- pd.st.push(it);banner(it.k=='P'?'ショットの力を うばわれた！':'残機を 1機 うばわれた！','養分カプセルを うって とりもどせ',2.2)}
+ pd.st.push(it);banner(it.k=='P'?'ショットの力を 奪われた！':'残機を 1機 奪われた！','養分カプセルを 撃って 取り戻せ',2.2)}
 function freeCitizen(x,y){G.fx.push({k:'cit',x:wx(x),y,vx:rnd(-15,15),vy:-38,l:1.8,m:1.8,c:['#ff5b7a','#ffd23f','#ff8a3d','#c46bff'][Math.floor(Math.random()*4)],a:0})}
-function freePod(q,ux,uy){const b=G.boss;if(Math.random()<.5)G.items.push({k:'P',s:pType(),x:wx(ux),y:uy,l:9,t:0});b.pods=b.pods.filter(z=>z!==q);inkDrop(wx(ux),uy,'p');burst(wx(ux),uy,'#ffb070',16,90);sfx.item();G.score+=1000;freeCitizen(ux,uy);popText(wx(ux),uy-14,'たすかった！','#ffd23f');
- if(q.st.length){q.st.forEach(it=>{if(it.k=='P')G.ship.lvl=Math.min(MAXLV,G.ship.lvl+it.n);else G.ship.hp=Math.min(9,G.ship.hp+it.n)});popText(G.ship.x,G.ship.y-16,'とりもどした！','#7ee06e')}
+function freePod(q,ux,uy){const b=G.boss;if(Math.random()<.5)G.items.push({k:'P',s:pType(),x:wx(ux),y:uy,l:9,t:0});b.pods=b.pods.filter(z=>z!==q);inkDrop(wx(ux),uy,'p');burst(wx(ux),uy,'#ffb070',16,90);sfx.item();G.score+=1000;freeCitizen(ux,uy);popText(wx(ux),uy-14,'助かった！','#ffd23f');
+ if(q.st.length){q.st.forEach(it=>{if(it.k=='P')G.ship.lvl=Math.min(MAXLV,G.ship.lvl+it.n);else G.ship.hp=Math.min(9,G.ship.hp+it.n)});popText(G.ship.x,G.ship.y-16,'取り戻した！','#7ee06e')}
  if(!b.pods.length)banner('','女王の 回復が 止まった！',1.6)}
-function release(hurt){const s=G.ship;s.grab=null;s.inv=Math.max(s.inv,1.1);const v=G.boss&&G.boss.atk;if(v&&v.k=='grab')v.ph='back';if(hurt){s.inv=0;hurtShip()}else{popText(s.x,s.y-14,'ふりほどいた！','#ffd23f');sfx.item()}}
+function release(hurt){const s=G.ship;s.grab=null;s.inv=Math.max(s.inv,1.1);const v=G.boss&&G.boss.atk;if(v&&v.k=='grab')v.ph='back';if(hurt){s.inv=0;hurtShip()}else{popText(s.x,s.y-14,'振りほどいた！','#ffd23f');sfx.item()}}
 function nextAtk(b){const L=b.form==1?['blossom','bits','petal','bouquet','blossom','bits']:['maw','grab','artil','radial','whip','grab'];b.atk={k:L[b.seq++%L.length],t:0,n:0,ph:'out'};const s=G.ship;if(b.atk.k=='whip')b.atk.gy=rnd(70,GY-50);if(b.atk.k=='grab'){const p=BP();b.atk.tx=p.x;b.atk.ty=p.y+8;b.atk.a=Math.atan2(s.y-b.atk.ty,sxOf(s.x)-b.atk.tx)}}
 function shootE(sx,y,vx,vy,k,r,c){G.eb.push({x:wx(sx),y,vx,vy,k,r,l:8,t:0,c})}
 function aimAt(sx,y,sp){const s=G.ship,dx=sxOf(s.x)-sx,dy=s.y-y,d=Math.hypot(dx,dy)||1;return[dx/d*sp,dy/d*sp]}
@@ -308,17 +308,17 @@ function updBoss(dt){
  const b=G.boss,s=G.ship;b.t+=dt;b.fl=Math.max(0,b.fl-dt);b.pods.forEach(q=>q.fl=Math.max(0,q.fl-dt));
  const p=BP();
  if(b.form==1)updBits(b,p,dt);else{const op=(b.t%3.8)<2.6;if(op!==b.mt){b.mt=op;if(G.ph=='boss'){if(op){noise(.35,.025);tone(420,.35,'triangle',.035,880);for(let i=0;i<6;i++){const a=Math.random()*6.28;G.fx.push({k:'petal',x:wx(p.x+Math.cos(a)*14),y:p.y+30+Math.sin(a)*14,vx:Math.cos(a)*60,vy:Math.sin(a)*60,l:.7,m:.7,c:i%2?'#ff4d6d':'#7a0a24',r:2,a})}}else tone(300,.25,'triangle',.03,160)}}b.mo+=((op?1:.08)-b.mo)*Math.min(1,dt*3.6)}
- if(G.ph=='bossIn'){b.sx+=(W-100-b.sx)*Math.min(1,dt*1.5);if(b.sx<W-98&&!G.dlg&&!b.said){b.said=1;say([['カーマインローズクイーン','ようこそ、わたくしの 美しい庭へ。'],['カーマインローズクイーン','どうぞ ごゆっくり……二度と 帰りたく なくなるほどにね。'],['アッシュ','（やさしそうな 女王さまだけど…… なんだか いやな 予感が する）']],()=>{G.ph='boss';0})}return}
+ if(G.ph=='bossIn'){b.sx+=(W-100-b.sx)*Math.min(1,dt*1.5);if(b.sx<W-98&&!G.dlg&&!b.said){b.said=1;say([['カーマインローズクイーン','ようこそ、わたくしの 美しい庭へ。'],['カーマインローズクイーン','どうぞ ごゆっくり……二度と 帰りたく 無くなるほどにね。'],['アッシュ','（優しそうな 女王様だけど…… 何だか 嫌な 予感が する）']],()=>{G.ph='boss';0})}return}
  if(G.ph=='trans'){b.tt+=dt;b.pulse=Math.max(0,(b.pulse||0)-dt);
   if(b.st==0){if(b.tt<1.5&&Math.random()<.35)burst(wx(p.x+rnd(-40,40)),p.y+rnd(-50,50),'#ff6f91',2,90,'petal');if(b.tt<1.2)G.shake=Math.max(G.shake,.25);
-   if(b.tt>2){b.st=1;b.tt=0;say([['アッシュ','やった……のか？'],['カーマインローズクイーン','…………ふふ。'],['カーマインローズクイーン','ふふふ……まだ わからないの？ ほんとうの わたくしを。']],()=>{darkTo=.55})}}
+   if(b.tt>2){b.st=1;b.tt=0;say([['アッシュ','やった……のか？'],['カーマインローズクイーン','…………ふふ。'],['カーマインローズクイーン','ふふふ……まだ 分からないの？ 本当の わたくしを。']],()=>{darkTo=.55})}}
   else if(b.st==1){b.hb=(b.hb??.5)-dt;if(b.hb<=0){b.hb=Math.max(.34,1.05-b.tt*.16);sfx.heart();b.pulse=.22;G.shake=Math.max(G.shake,.12)}
    if(Math.random()<.5)G.fx.push({k:'petal',x:wx(p.x+rnd(-140,140)),y:p.y+rnd(-110,110),vx:0,vy:0,l:.6,m:.6,c:Math.random()<.5?'#7a0a24':'#ff2d55',r:2,a:Math.random()*6,suck:1,cx:p.x,cy:p.y});
-   if(b.tt>4.6){b.st=2;b.tt=0;say([['アッシュ','じょ、女王の すがたが……！？'],['カーマインローズクイーン','……見て しまったのね。'],['カーマインローズクイーン','わたくしの 美しさは、国民たちの 色を 養分にして 咲いているの。']],()=>{})}}
+   if(b.tt>4.6){b.st=2;b.tt=0;say([['アッシュ','じょ、女王の 姿が……！？'],['カーマインローズクイーン','……見て しまったのね。'],['カーマインローズクイーン','わたくしの 美しさは、国民たちの 色を 養分にして 咲いているの。']],()=>{})}}
   else if(b.st==2){if(b.tt<1.5)G.shake=Math.max(G.shake,b.tt*.45);
    if(b.tt>1.5&&!b.burst){b.burst=1;b.flash=1;G.shake=1.3;sfx.boom();noise(1.2,.12);for(let i=0;i<46;i++){const a=Math.random()*6.28,v=rnd(80,260);G.fx.push({k:'petal',x:wx(p.x),y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.8,1.4),m:1.4,c:i%3?'#7a0a24':'#ff2d55',r:2,a:Math.random()*6})}darkTo=.45}
    if(b.burst)b.flash=Math.max(0,b.flash-dt*1.4);
-   if(b.tt>2.6&&!b.said2){b.said2=1;say([['カーマインローズクイーン','その色……あの方が 探していた 色ね。あなたを 捧げれば、わたくしは また 愛される！']],()=>{b.form=2;b.hp=b.max=150;b.at=1.2;b.bits=[];b.pods=PODS.map((_,i)=>({i,hp:6,fl:0,st:[]}));darkTo=.45;G.ph='boss';sfx.warn();playBGM('boss',1.12);banner('出口が とじた！','養分カプセルを こわして 回復を 止めろ',2.6)})}}
+   if(b.tt>2.6&&!b.said2){b.said2=1;say([['カーマインローズクイーン','その色……あの方が 探していた 色ね。あなたを 捧げれば、わたくしは また 愛される！']],()=>{b.form=2;b.hp=b.max=150;b.at=1.2;b.bits=[];b.pods=PODS.map((_,i)=>({i,hp:6,fl:0,st:[]}));darkTo=.45;G.ph='boss';sfx.warn();playBGM('boss',1.12);banner('出口が 閉じた！','養分カプセルを 壊して 回復を 止めろ',2.6)})}}
   return}
  if(G.ph=='dead'){b.tt+=dt;const T=b.tt,rp=()=>[p.x+rnd(-55,55),p.y+rnd(-65,70)];b.wf=Math.max(0,b.wf-dt*.9);
   if(T<1.8){if(Math.random()<dt*9){const[x,y]=rp();burst(wx(x),y,'#ffffff',8,110);burst(wx(x),y,Math.random()<.5?'#ff3b5c':'#ffd23f',10,90);if(Math.random()<.5)burst(wx(x),y,'#ff9db3',4,120,'petal');sfx.boom();G.shake=.6;b.pf=.12}}
@@ -349,7 +349,7 @@ function updBoss(dt){
  else if(a.k=='grab'){const hx0=p.x,hy0=p.y+8,ssx=sxOf(s.x);
   if(s.grab&&a.ph=='hold'){a.tx=ssx;a.ty=s.y;s.grab.t+=dt;const dx=hx0-ssx,dy=hy0-s.y,d=Math.hypot(dx,dy)||1;if(d>50){s.x=wrap(s.x+dx/d*38*dt);s.y+=dy/d*38*dt}if(s.grab.t>3.4)release(true)}
   else if(a.ph=='out'){const want=Math.atan2(s.y-a.ty,ssx-a.tx);let da=Math.atan2(Math.sin(want-a.a),Math.cos(want-a.a));a.a+=clamp(da,-2.4*dt,2.4*dt);a.tx+=Math.cos(a.a)*210*dt;a.ty+=Math.sin(a.a)*210*dt;
-   if(Math.hypot(a.tx-ssx,a.ty-s.y)<11&&s.inv<=0&&!(s.dead>0)){a.ph='hold';s.grab={m:0,need:10,t:0};sfx.grab();steal();if(!G.banner||G.banner.t>.5)banner('つかまった！','連打で ふりほどけ！',1.4)}
+   if(Math.hypot(a.tx-ssx,a.ty-s.y)<11&&s.inv<=0&&!(s.dead>0)){a.ph='hold';s.grab={m:0,need:10,t:0};sfx.grab();steal();if(!G.banner||G.banner.t>.5)banner('捕まった！','連打で 振りほどけ！',1.4)}
    if(a.t>1.9||a.tx<-10||a.ty<-10||a.ty>H)a.ph='back'}
   else if(a.ph=='back'||a.ph=='hold'){if(!s.grab){a.ph='back';const dx=hx0-a.tx,dy=hy0-a.ty,d=Math.hypot(dx,dy);if(d<10){end();return}a.tx+=dx/d*300*dt;a.ty+=dy/d*300*dt}}}
  function end(){b.atk=null;b.at=b.form==1?.9:.75}
@@ -379,7 +379,7 @@ function update(dt){
  if(G.dlg)return;
  if(G.hs>0){G.hs-=dt;return}
  const s=G.ship;s.inv=Math.max(0,s.inv-dt);
- if(s.dead>0){s.dead-=dt;if(s.dead<=0&&s.hp>0){s.dead=0;s.x=wrap(G.cam-W/2+60);s.y=130;s.inv=2.5;popText(s.x,s.y-16,'のこり '+s.hp,'#fff')}}
+ if(s.dead>0){s.dead-=dt;if(s.dead<=0&&s.hp>0){s.dead=0;s.x=wrap(G.cam-W/2+60);s.y=130;s.inv=2.5;popText(s.x,s.y-16,'残り '+s.hp,'#fff')}}
  // move (auto scroll to the right; stops while a color device is on screen)
  const stop=G.en.some(e=>e.k=='dev'&&sxOf(e.x)<W-150);const scroll=(G.ph=='play'&&!G.lock&&!stop)?SCR:0;
  G.cam+=scroll*dt;s.x+=scroll*dt;
@@ -562,7 +562,7 @@ function drawHUD(){const s=G.ship;
  ctx.save();ctx.translate(16,43);ctx.scale(.55,.55);ctx.translate(0,0);const tr=s.trail;s.trail=0;drawShip(0,0,1,0,0);s.trail=tr;ctx.restore();tx('× '+Math.max(0,s.hp),30,43,11,'#fff');
  tx(SHOTS[s.shot].n,W-52,12,11,SHOTS[s.shot].c,'right');for(let i=0;i<MAXLV;i++){ctx.fillStyle=i<s.lvl?(i>=3?'#ff7a3d':'#ffd23f'):'rgba(0,0,0,.35)';rr(W-47+i*9,7,7,10,2)}
  {const nx=s.sel;['g','y','p','r'].forEach((c,i)=>{const x=W-104+i*26,y=30,n=s.ink[c],ok=n>=3,im=tint('drop',INKC[c]);if(c==nx){ctx.strokeStyle=Math.floor(G.t*4)%2?'#fff':'#ffd23f';ctx.lineWidth=1;ctx.strokeRect(x-6.5,y-8.5,24,17)}ctx.globalAlpha=n?1:.35;if(im){ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x-4,Math.round(y-6-(ok?Math.abs(Math.sin(G.t*5))*2:0)))}ctx.globalAlpha=1;tx(''+n,x+10,y+1,9,ok?'#ffd23f':'#fff')})}
- if(G.ph=='play'){tx('吸色装置 のこり '+devLeft(),W/2,12,12,'#fff','center');
+ if(G.ph=='play'){tx('吸色装置 残り '+devLeft(),W/2,12,12,'#fff','center');
   const mw=150,mx=W/2-mw/2,my=27,x0=G.startCam,x1=DEV_X[DEV_X.length-1]-(W/2-150),pos=x=>mx+clamp((x-x0)/(x1-x0),0,1)*mw;
   ctx.fillStyle='rgba(20,10,16,.55)';rr(mx-3,my-4,mw+6,8,3);ctx.fillStyle='#ffd23f';rr(mx,my-2,Math.max(0,pos(G.cam)-mx),4,2);
   DEV_X.forEach(x=>{ctx.fillStyle=G.en.some(e=>e.k=='dev'&&e.x==x)?'#ff3b5c':'#888';rr(pos(x-(W/2-150))-2,my-4,4,8,1)})}
@@ -577,8 +577,8 @@ function drawTitle(){ctx.fillStyle='rgba(30,14,22,.35)';ctx.fillRect(0,0,W,H);
  if(!G.dlg){tx('試作版　STAGE 1　カーマイン・ガーデン',W/2,222,11,'#fff','center');if(hi)tx('HI SCORE '+hi,W/2,240,10,'#ffd9e0','center')}}
 function drawEnd(){ctx.fillStyle='rgba(20,8,14,.6)';ctx.fillRect(0,0,W,H);const ok=G.ph=='clear';
  tx(ok?'STAGE CLEAR':'GAME OVER',W/2,82,32,ok?'#ffd23f':'#ff5b7a','center');tx('SCORE '+G.score,W/2,122,15,'#fff','center');tx('HI SCORE '+Math.max(hi,G.score),W/2,142,12,'#ffd9e0','center');
- if(ok)tx('つぎの基地は、まだ 準備中です',W/2,170,12,'#fff','center');
- if(G.wait<=0&&Math.floor(G.t*2)%2)tx(ok?'タップで タイトルへ':(G.bossReached?'タップで 女王戦から やりなおす':'タップで やりなおす'),W/2,205,13,'#ffd23f','center')}
+ if(ok)tx('次の基地は、まだ 準備中です',W/2,170,12,'#fff','center');
+ if(G.wait<=0&&Math.floor(G.t*2)%2)tx(ok?'タップで タイトルへ':(G.bossReached?'タップで 女王戦から やり直す':'タップで やり直す'),W/2,205,13,'#ffd23f','center')}
 
 function draw(){
  ctx.setTransform(S,0,0,S,0,0);ctx.clearRect(0,0,W,H);
@@ -605,7 +605,7 @@ function draw(){
  if(G.ph=='clear'||G.ph=='over')drawEnd();
  if(touchUI&&!G.dlg&&['play','boss','bossIn','trans'].includes(G.ph))drawPad();
  drawDeadFlash();if(G.dlg)drawDlg();
- if(paused){ctx.fillStyle='rgba(20,8,14,.6)';ctx.fillRect(0,0,W,H);tx('PAUSE',W/2,H/2-8,28,'#fff','center');tx('タップか Pキーで つづける',W/2,H/2+22,12,'#ffd23f','center')}
+ if(paused){ctx.fillStyle='rgba(20,8,14,.6)';ctx.fillRect(0,0,W,H);tx('PAUSE',W/2,H/2-8,28,'#fff','center');tx('タップか Pキーで 続ける',W/2,H/2+22,12,'#ffd23f','center')}
 }
 
 function drawPad(){const st=stickV(),bx=st.q?st.q.bx:PAD.x,by=st.q?st.q.by:PAD.y;
