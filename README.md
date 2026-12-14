@@ -31,6 +31,7 @@
 落ちる雫の色は、カラーパレットに入れている4色から選ばれます。
 
 ![ショットとカラーショット](screenshots/shots.png)
+![赤い大波](screenshots/color_wave.png)
 
 ### 女王の配下
 
