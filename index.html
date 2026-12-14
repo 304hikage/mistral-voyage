@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="ミストラル">
 <title>ミストラル・ボヤージュ</title>
 <meta name="claude:search" content="色を奪われた灰色の世界を、丸い宇宙船で右へ進む横スクロールシューティングゲームの試作版。画面のスティックとボタンで操作する。花畑の基地で葉っぱやミツバチの敵を倒し、色を吸い取る装置を壊して、薔薇の女王のボスと戦う。ボスを倒すと花畑に赤い色が戻る。ドット調のかわいいシューティング、横スクロールSTG。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,6 +68,14 @@ const W=480,H=270,WW=1000000,GY=H-30,SCR=45;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let S=1;
 function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);S=cv.width/W}
+const LANDM=matchMedia('(orientation:landscape) and (pointer:coarse)');
+function fitStage(){const st=cv.parentElement;if(!LANDM.matches){if(st.dataset.fx){st.removeAttribute('style');delete st.dataset.fx}return}
+ const vv=window.visualViewport,vw=vv?vv.width:innerWidth,vh=vv?vv.height:innerHeight,ox=vv?vv.offsetLeft:0,oy=vv?vv.offsetTop:0;
+ const w=Math.floor(Math.min(vw,vh*16/9)),h=Math.floor(w*9/16);st.dataset.fx=1;
+ Object.assign(st.style,{position:'fixed',margin:'0',width:w+'px',height:h+'px',left:Math.round(ox+(vw-w)/2)+'px',top:Math.round(oy+(vh-h)/2)+'px'})}
+['resize','orientationchange'].forEach(e=>addEventListener(e,()=>{fitStage();setTimeout(fitStage,350)}));
+if(window.visualViewport){visualViewport.addEventListener('resize',fitStage);visualViewport.addEventListener('scroll',fitStage)}
+LANDM.addEventListener?.('change',()=>setTimeout(fitStage,50));fitStage();
 const ro=new ResizeObserver(fit);ro.observe(cv);fit();
 
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
