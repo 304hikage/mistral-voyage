@@ -16,12 +16,13 @@
 :root{color-scheme:dark;--bg:#1c1116;--panel:#2b1820;--ink:#fbeef1;--sub:#d9b6c0;--red:#d81b3c;--gold:#ffd23f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",sans-serif;overflow-x:clip}
+body{background:#000;color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c",sans-serif;overflow:hidden;overscroll-behavior:none}
 header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:6px 20px;max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 14px}
 h1{font:400 clamp(28px,5vw,44px)/1.05 DotGothic16,monospace;margin:0;text-shadow:3px 3px 0 #5a0f22}
 header p{margin:0;color:var(--sub);font:15px DotGothic16,monospace}
 .wrap{padding:0 max(4vw,16px)}
-.stage{position:relative;margin:0 auto;width:min(100%,1240px,calc((100svh - 170px)*16/9));aspect-ratio:16/9;background:#000;border-radius:10px;box-shadow:0 0 0 6px #3d2230,0 0 0 10px #12080d,0 16px 0 10px rgba(0,0,0,.35);overflow:hidden}
+.stage{position:fixed;inset:0;margin:auto;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));background:#000;overflow:hidden}
+@supports (height:100svh){.stage{width:min(100vw,calc(100svh*16/9));height:min(100svh,calc(100vw*9/16))}}
 canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 .turn{display:none;max-width:1240px;margin:0 auto 12px;padding:10px 14px;border-radius:8px;background:var(--panel);color:var(--sub);font:15px DotGothic16,monospace;text-align:center}
 .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:1240px;margin:26px auto 0}
@@ -43,23 +44,8 @@ button:active{transform:translateY(2px);box-shadow:0 2px 0 #12080d}
 </head>
 <body>
 <div id="rot" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="4" fill="none" stroke="#ffd23f" stroke-width="4"/><circle cx="32" cy="43" r="2.5" fill="#ffd23f"/></svg><div>このゲームは 横画面 専用です<br>端末を 横向きに してください</div><small>横にすると 自動で 続きから 遊べます</small></div>
-<header>
-  <h1>ミストラル・ボヤージュ</h1>
-  <p>試作版　STAGE 1 カーマイン・ガーデン</p>
-</header>
 <div class="wrap">
   <div class="stage"><canvas id="cv" width="480" height="270" aria-label="ゲーム画面"></canvas></div>
-  <div class="bar">
-    <button id="bPause" type="button">一時停止</button>
-    <button id="bSound" type="button">音：ON</button>
-    <button id="bFull" type="button">全画面</button>
-  </div>
-  <div class="help">
-    <div><b>スマホ</b><p>画面の左側を指で押すとスティックが出て、ゴッチャ号が動きます。右側のSHOTボタンを押している間、弾が出ます。</p></div>
-    <div><b>パソコン</b><p>矢印キーかWASDで移動。ZかスペースでSHOT（押しっぱなしで連射）。Xでカラーショット、Cで色の切り替え。Pで一時停止。</p></div>
-    <div><b>目的</b><p>画面は右へ進みます。吸色装置が出るとスクロールが止まるので、壊して先へ。4つ壊すと基地の女王が現れます。</p></div><div><b>P（ショット）</b><p>Pアイコンを取ると、その瞬間にショットが変わります（強さはLv1に戻る）。今と同じPを取ると5段階まで強くなります。S＝ストレート、H＝ホーミング、W＝ワイド、B＝バリア（小さなバリアで敵の弾を防ぎながらストレート）。</p></div><div><b>カラーショット</b><p>敵は奪った色を纏っています。倒すと落ちる色の雫を3つ集めると、Xキー（スマホは色ボタン）でカラーショット。撃つ色はCキー（スマホは⇄ボタン）で選びます。緑＝蔓で縛る、黄＝電撃、ピンク＝花粉爆発、赤＝赤い大波。</p></div>
-    <div><b>吸い取りのツタ</b><p>捕まったら、画面かキーを連打して振りほどこう。奪われたものは、つぼみを撃つと取り返せます。</p></div>
-  </div>
 </div>
 
 <script>
@@ -277,10 +263,7 @@ function act(){
  if(G.ph=='clear'&&G.wait<=0){goHome();return}
  if(G.ph=='over'&&G.wait<=0){startGame(G.bossReached)}
 }
-function togglePause(){if(MON||!['play','boss'].includes(G.ph))return;paused=!paused;PM.sel=0;PM.cf=null;document.getElementById('bPause').textContent=paused?'続ける':'一時停止'}
-document.getElementById('bPause').onclick=()=>{initAudio();togglePause()};
-document.getElementById('bSound').onclick=e=>{initAudio();mute=!mute;e.currentTarget.textContent=mute?'音：OFF':'音：ON'};
-document.getElementById('bFull').onclick=()=>{const el=document.querySelector('.stage');try{const p=(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);p&&p.then&&p.then(()=>screen.orientation?.lock?.('landscape').catch(()=>{})).catch(()=>{})}catch(e){}};
+function togglePause(){if(MON||!['play','boss'].includes(G.ph))return;paused=!paused;PM.sel=0;PM.cf=null;}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&['play','boss'].includes(G.ph))togglePause()});
 
 /* ---------- spawning ---------- */
@@ -715,7 +698,7 @@ function drawMon(){const m=MON,on=clamp(m.t/.35,0,1),off=m.close?clamp(m.close/.
  ctx.fillStyle='rgba(255,255,255,.05)';ctx.beginPath();ctx.ellipse(130,52,80,16,-.12,0,7);ctx.fill();
  ctx.restore();ctx.restore()}
 const PMI=['続ける','操作方法','ステージを やり直す','世界地図へ 戻る','音楽','効果音'],PMY=i=>84+i*25,PCB=[{x:W/2-104,y:150,w:88,h:24,t:'はい'},{x:W/2+16,y:150,w:88,h:24,t:'いいえ'}];
-function setPaused(v){paused=v;document.getElementById('bPause').textContent=paused?'続ける':'一時停止'}
+function setPaused(v){paused=v;}
 function setVol(k,d){const v=SAVE.vol;v[k]=clamp(v[k]+d,0,5);saveGame();applyVol();if(k=='s')tone(880,.06,'square',.04);else tone(523,.08,'triangle',.04)}
 function pmDo(i){if(i==0)setPaused(false);else if(i==1)openMon(false);else if(i==2||i==3){PM.cf={k:i==2?'retry':'home',sel:1};tone(440,.06,'square',.03)}else setVol(i==4?'m':'s',1)}
 function pmConfirm(ok){const k=PM.cf.k;PM.cf=null;if(!ok)return;setPaused(false);if(k=='retry')startGame(false);else goHome()}
