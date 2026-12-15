@@ -652,8 +652,8 @@ function update(dt){
  G.cs=G.cs.filter(c=>!c.dead);
  // enemies
  if(G.ph=='play'){
-  if(STG==2&&G.uw&&!G.kn3){const d=G.en.find(e=>e.k=='dev');if(d&&devLeft()==1&&sxOf(d.x)<W-50){G.kn3=1;spawnWK2()}}
-  if(STG==2&&!G.kn2){const d=G.en.find(e=>e.k=='dev');if(d&&devLeft()==1&&sxOf(d.x)<W-50){G.kn2=1;spawnWK()}}
+  if(STG==2&&G.uw&&!G.kn3){const d=G.en.find(e=>e.k=='dev');if(d&&devLeft()==1){d.shd=1;if(sxOf(d.x)<W-50){G.kn3=1;spawnWK2()}}}
+  if(STG==2&&!G.kn2){const d=G.en.find(e=>e.k=='dev');if(d&&devLeft()==1){d.shd=1;if(sxOf(d.x)<W-50){G.kn2=1;spawnWK()}}}
   if(G.diveSoon){if(G.wait<=0){G.diveSoon=false;G.dive={t:0,up:G.uw};banner('',G.uw?'海面へ 浮上する！':'海竜騎士を 追って 海の 中へ！',2.4)}}
   else if(G.bossSoon){if(G.wait<=0){G.bossSoon=false;startBoss()}}
   else{if(G.knightT>0){G.knightT-=dt;if(G.knightT<=0)spawnKnight()}G.spawnT-=dt;if(G.spawnT<=0&&!knightE()&&!G.mq&&G.en.filter(e=>e.k=='leaf'||e.k=='bee'||e.k=='bfly'||e.k=='us'||e.k=='ore'||e.k=='sh').length<12){G.spawnT=rnd(1.5,2.4);const x=Math.random()<.85?G.cam+W/2+30:G.cam-W/2-30;const r=Math.random();if(STG==2)spawnS2(x);else if(r<.22&&x>G.cam)spawnBflies(x);else if(r<.64)spawnLeaves(x,5);else{spawnBee(x);if(Math.random()<.4)spawnBee(x+30)}}}}
