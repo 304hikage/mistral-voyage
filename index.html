@@ -321,7 +321,7 @@ function dmgMQ(d,col){const m=G.mq;if(!mqVuln())return;m.hp-=d;m.fl=.1;G.score+=
 function clearMinions(){G.en.forEach(e=>burst(e.x,e.y,'#cccccc',6,50));G.en=[];G.eb=[]}
 function mqTrans(){const m=G.mq;m.st='trans';m.t=0;m.atk=null;m.bolts=[];m.wp=null;m.face=2;clearMinions();G.score+=8000;stopBGM();sfx.boom();G.shake=.8;say(MQ_TR,()=>{m.st='sink';m.t=0;sfx.wave()})}
 function mqDie(){const m=G.mq;m.st='die';m.t=0;m.atk=null;m.wp=null;m.bolts=[];clearMinions();G.score+=30000;stopBGM();G.hs=.5;G.shake=1.4;sfx.boom();noise(1.4,.18);tone(90,1.6,'sawtooth',.08,28)}
-function becomeDragon(){const m=G.mq;m.form=2;m.hp=m.max=380;m.st='emerge';m.t=0;m.hide=0;m.hx=W-120;m.hy=WBASE+70;m.drift=0;m.ha=-Math.PI/2;m.hv=150;m.tr=[];for(let i=0;i<300;i++)m.tr.push({x:W-120+i*.5,y:WBASE+70+i*2});m.cd=1.4;m.n=0;placeSegs(m)}
+function becomeDragon(){const m=G.mq;m.form=2;m.said=m.said2=0;m.gone=0;m.hp=m.max=380;m.st='emerge';m.t=0;m.hide=0;m.hx=W-120;m.hy=WBASE+70;m.drift=0;m.ha=-Math.PI/2;m.hv=150;m.tr=[];for(let i=0;i<300;i++)m.tr.push({x:W-120+i*.5,y:WBASE+70+i*2});m.cd=1.4;m.n=0;placeSegs(m)}
 function placeSegs(m){const T=m.tr,P=[];let acc=0,need=DSP;
  for(let j=1;j<T.length&&P.length<=DN;j++){const d=Math.hypot(T[j].x-T[j-1].x,T[j].y-T[j-1].y);while(d>0&&acc+d>=need&&P.length<=DN){const f=(need-acc)/d;P.push({x:T[j-1].x+(T[j].x-T[j-1].x)*f,y:T[j-1].y+(T[j].y-T[j-1].y)*f});need+=DSP}acc+=d}
  while(P.length<=DN){const p=P[P.length-1]||{x:m.hx,y:m.hy};P.push({x:p.x+DSP,y:p.y})}
