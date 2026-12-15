@@ -491,7 +491,7 @@ Object.assign(KNI,{"kw1":{"w":43,"h":81,"ax":19.7},"kw2":{"w":38,"h":83,"ax":18.
 const KN_LINES=[['薔薇の騎士','……女王様の 庭を 荒らす者……排除……する……']];
 const KN_END=[['薔薇の騎士','……色が……戻って……。私は……何を……'],['薔薇の騎士','旅の 方……女王様は……昔は お優しい 方だった……'],['薔薇の騎士','どうか……女王様を……お止め くだされ……']];
 function knightE(){return G.en.find(e=>e.k=='knight')}
-function spawnKnight(){G.en.push({k:'knight',x:wrap(G.cam+W/2+50),y:GY-44,hp:70,max:70,r:22,fy:0,sc:5000,st:'enter',t:0,fl:0,col:0,n:0,last:''});banner('薔薇の騎士が 立ちはだかる！','',2.2);sfx.warn()}
+function spawnKnight(){G.en.push({k:'knight',x:wrap(G.cam+W/2+50),y:GY-44,hp:140,max:140,r:22,fy:0,sc:8000,st:'enter',t:0,fl:0,col:0,n:0,last:''});banner('薔薇の騎士が 立ちはだかる！','',2.2);sfx.warn()}
 function spawnBflies(x){const by=rnd(40,140),n=4;for(let i=0;i<n;i++)G.en.push({k:'bfly',x:wrap(x+i*24),y:by,by,t:i*.45,hp:2,r:8,sc:250,fl:0,drop:rnd(1,2.5)+i*.3})}
 function knightHit(e,p){const f=e.fy||0;return Math.abs(dW(p.x-e.x))<24&&p.y>GY-86+f&&p.y<GY+2+f}
 function updKnight(e,dt,s){const sx=sxOf(e.x),HOME=W-92;e.t+=dt;
@@ -499,22 +499,23 @@ function updKnight(e,dt,s){const sx=sxOf(e.x),HOME=W-92;e.t+=dt;
  if(e.st=='enter'){e.x=wrap(e.x-60*dt);if(sx<=HOME){go('intro');say(KN_LINES,()=>go('idle'))}return}
  if(e.st=='intro')return;
  if(e.st=='down'){e.col=Math.min(1,e.t/1.6);if(e.t<1.6&&Math.random()<.4)burst(e.x+rnd(-14,14),GY-rnd(8,50),Math.random()<.5?'#ff3b5c':'#ffd23f',2,60,'petal');if(e.t>1.8&&!e.said){e.said=1;say(KN_END,()=>go('leave'))}return}
- if(e.st=='leave'){if(e.t>1){e.dead=1;burst(e.x,GY-26,'#ff9db3',22,120,'petal');sfx.item();G.items.push({k:'P',s:pType(),x:e.x,y:GY-50,l:10,t:0});inkDrop(e.x,GY-50,'r',3);banner('薔薇の騎士が 正気に 戻った','',2)}return}
- if(e.st=='idle'){e.x=wrap(e.x+(HOME-sx)*Math.min(1,dt*2));if(e.t>1.1){const opts=['charge','sweep','guard','leap'].filter(k=>k!=e.last);const k=e.n%3==0?'charge':opts[Math.floor(Math.random()*opts.length)];e.last=k;e.n++;go(k+'W')}return}
- if(e.st=='chargeW'){if(e.t>.85){go('charge');tone(220,.5,'sawtooth',.05,90);noise(.4,.06)}return}
- if(e.st=='charge'){e.x=wrap(e.x-330*dt);if(Math.random()<.5)burst(e.x+20,GY-4,'#bba',2,40);if(sxOf(e.x)<=52){go('tired');G.shake=.5;sfx.boom()}return}
- if(e.st=='tired'){if(e.t>1.5)go('back');return}
+ if(e.st=='leave'){if(e.t>1){e.dead=1;burst(e.x,GY-26,'#ff9db3',22,120,'petal');sfx.item();G.items.push({k:'P',s:pType(),x:e.x,y:GY-50,l:10,t:0});inkDrop(e.x,GY-50,'r',3);inkDrop(e.x,GY-50,'g',1);inkDrop(e.x,GY-50,'y',1);inkDrop(e.x,GY-50,'p',1);banner('薔薇の騎士が 正気に 戻った','',2)}return}
+ if(e.st=='idle'){e.x=wrap(e.x+(HOME-sx)*Math.min(1,dt*2));if(e.t>.8){const opts=['charge','sweep','guard','leap'].filter(k=>k!=e.last);const k=e.n%3==0?'charge':opts[Math.floor(Math.random()*opts.length)];e.last=k;e.n++;go(k+'W')}return}
+ if(e.st=='chargeW'){if(e.t>.75){go('charge');tone(220,.5,'sawtooth',.05,90);noise(.4,.06)}return}
+ if(e.st=='charge'){e.x=wrap(e.x-360*dt);if(Math.random()<.5)burst(e.x+20,GY-4,'#bba',2,40);if(sxOf(e.x)<=52){go('tired');G.shake=.5;sfx.boom()}return}
+ if(e.st=='tired'){if(e.t>1.2)go('back');return}
  if(e.st=='back'){e.x=wrap(e.x+120*dt);if(sxOf(e.x)>=HOME)go('idle');return}
- if(e.st=='sweepW'){if(e.t>.55){go('sweep');e.v=0}return}
- if(e.st=='sweep'){const fire=off=>{const tx=sxOf(s.x)-sx,ty=s.y-(GY-52),base=Math.atan2(ty,tx);for(let k=-3;k<=3;k++){const a=base+k*.2+off;G.eb.push({x:e.x-18,y:GY-52,vx:Math.cos(a)*120,vy:Math.sin(a)*120,k:'thorn',r:3,l:5,t:0,c:'#c43a5c'})}tone(500,.2,'sawtooth',.04,200)};
-  if(e.v==0){e.v=1;fire(0)}else if(e.v==1&&e.t>.35){e.v=2;fire(.1)}if(e.t>.8)go('idle');return}
+ if(e.st=='sweepW'){if(e.t>.5){go('sweep');e.v=0}return}
+ if(e.st=='sweep'){const fire=off=>{const tx=sxOf(s.x)-sx,ty=s.y-(GY-52),base=Math.atan2(ty,tx);for(let k=-4;k<=4;k++){const a=base+k*.17+off;G.eb.push({x:e.x-18,y:GY-52,vx:Math.cos(a)*130,vy:Math.sin(a)*130,k:'thorn',r:3,l:5,t:0,c:'#c43a5c'})}tone(500,.2,'sawtooth',.04,200)};
+  if(e.v==0){e.v=1;fire(0)}else if(e.v==1&&e.t>.3){e.v=2;fire(.085)}else if(e.v==2&&e.t>.6){e.v=3;fire(-.085)}if(e.t>1.05)go('idle');return}
  if(e.st=='leapW'){if(e.t>.45){go('leap');e.vy=-430;e.tx=clamp(sxOf(s.x),70,W-70);tone(300,.3,'triangle',.05,700)}return}
  if(e.st=='leap'){e.fy+=e.vy*dt;e.vy+=900*dt;e.x=wrap(e.x+(e.tx-sx)*Math.min(1,dt*2.5));if(e.vy>=0)go('hang');return}
  if(e.st=='hang'){e.x=wrap(e.x+clamp(sxOf(s.x)-sx,-60,60)*dt);if(e.t>.4){go('dive');tone(900,.3,'sawtooth',.04,200)}return}
  if(e.st=='dive'){e.fy=Math.min(0,e.fy+560*dt);if(e.fy>=0){go('land');G.shake=.9;sfx.boom();burst(e.x,GY-2,'#bbaaaa',14,120);for(let k=0;k<7;k++){const a=-Math.PI*(.12+k*.76/6);G.eb.push({x:e.x,y:GY-8,vx:Math.cos(a)*115,vy:Math.sin(a)*115,k:'thorn',r:3,l:5,t:0,c:'#c43a5c'})}}return}
  if(e.st=='land'){if(e.t>.7)go('back');return}
- if(e.st=='guardW'){go('guard');return}
- if(e.st=='guard'){e.x=wrap(e.x-25*dt);if(e.t>1.9)go('back')}}
+ if(e.st=='guardW'){e.gt=0;go('guard');return}
+ if(e.st=='guard'){e.x=wrap(e.x-25*dt);e.gt+=dt;const sh=(n,sp,v)=>{const b=Math.atan2(s.y-(GY-40),sxOf(s.x)-sx);for(let k=0;k<n;k++){const a=b+(k-(n-1)/2)*sp;G.eb.push({x:e.x-14,y:GY-40,vx:Math.cos(a)*v,vy:Math.sin(a)*v,k:'thorn',r:3,l:5,t:0,c:'#c43a5c'})}tone(620,.1,'square',.03,300)};
+  if(e.gt>.5&&e.t<1.7){e.gt=0;sh(2,.12,140)}if(e.t>1.9){sh(5,.22,120);go('back')}}}
 function knightPose(e){const st=e.st,et=e.t,T=G.t,wk=()=>'kw'+(1+Math.floor(T*6)%4);
  if(st=='enter'||st=='back')return wk();
  if(st=='idle')return Math.abs(sxOf(e.x)-(W-92))>3?wk():(Math.floor(T*.9)%2?'ks2':'ks1');
