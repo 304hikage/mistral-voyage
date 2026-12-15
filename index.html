@@ -346,7 +346,7 @@ function updBoss(dt){
    if(b.tt>4.6){b.st=2;b.tt=0;say([['アッシュ','じょ、女王の 姿が……！？'],['カーマインローズクイーン','……見て しまったのね。'],['カーマインローズクイーン','わたくしの 美しさは、国民たちの 色を 養分にして 咲いているの。']],()=>{})}}
   else if(b.st==2){if(b.tt<1.5)G.shake=Math.max(G.shake,b.tt*.45);
    if(b.tt>1.5&&!b.burst){b.burst=1;b.flash=1;G.shake=1.3;sfx.boom();noise(1.2,.12);for(let i=0;i<46;i++){const a=Math.random()*6.28,v=rnd(80,260);G.fx.push({k:'petal',x:wx(p.x),y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.8,1.4),m:1.4,c:i%3?'#7a0a24':'#ff2d55',r:2,a:Math.random()*6})}darkTo=.45}
-   if(b.burst)b.flash=Math.max(0,b.flash-dt*1.4);
+   if(!b.burst&&b.tt>1.22)b.flash=Math.min(1,((b.tt-1.22)/.28)**2);if(b.burst)b.flash=b.tt<1.68?1:Math.max(0,1-(b.tt-1.68)*1.5);
    if(b.tt>2.6&&!b.said2){b.said2=1;say([['カーマインローズクイーン','その色……あの方が 探していた 色ね。あなたを 捧げれば、わたくしは また 愛される！']],()=>{b.form=2;b.hp=b.max=150;b.at=1.2;b.bits=[];b.pods=PODS.map((_,i)=>({i,hp:6,fl:0,st:[]}));darkTo=.45;G.ph='boss';sfx.warn();playBGM('boss',1.12);banner('出口が 閉じた！','養分カプセルを 壊して 回復を 止めろ',2.6)})}}
   return}
  if(G.ph=='dead'){b.tt+=dt;endFx(dt);const T=b.tt,rp=()=>[p.x+rnd(-55,55),p.y+rnd(-65,70)];b.wf=Math.max(0,b.wf-dt*.9);
@@ -599,7 +599,8 @@ function drawQueen(b,p){
  if(G.ph=='dead'){const T=b.tt,g=clamp((T-.3)/2.3,0,1),f=clamp((T-2.6)/.75,0,1);if(T>=3.8){ctx.restore();return}
   if(G.hs>0||b.pf>0)ctx.filter=Math.floor(G.t*30)%2?'brightness(4)':'brightness(2) saturate(0)';else if(g>0)ctx.filter=`grayscale(${g}) brightness(${1-g*.35})`;
   const ax=p.x,ay=p.y+70;ctx.translate(ax,ay);ctx.rotate(g*.1);ctx.scale(1+f*.15,1-g*.22-f*.3);ctx.translate(-ax,-ay);ctx.translate(rnd(-1,1)*(T<1.8?2:g),0);ctx.globalAlpha=1-f}
- if(f2)drawHorror(p.x,p.y,b);else{drawGentle(p.x,p.y,b);b.bits.forEach(drawBit)}
+ if(tr&&!b.burst){const c=b.st==1?Math.min(1,b.tt/4.6):b.st==2?1:0;ctx.globalAlpha*=clamp(1-(c-.35)*2.2,0,1)}
+ if(ctx.globalAlpha>.01){if(f2)drawHorror(p.x,p.y,b);else{drawGentle(p.x,p.y,b);b.bits.forEach(drawBit)}}
  ctx.restore();if(b.bind>0)vineRing(p.x,p.y+10,70);if(tr)drawCocoon(b,p)}
 function drawDeadFlash(){const b=G.boss;if(b&&G.ph=='dead'&&b.wf>0){ctx.fillStyle=`rgba(255,250,240,${b.wf})`;ctx.fillRect(0,0,W,H)}}
 function drawAtk(b,p){const a=b.atk;if(!a)return;
@@ -648,7 +649,7 @@ function drawSpecial(f,x){const k=f.l/f.m;ctx.imageSmoothingEnabled=false;
   for(let i=0;i<5;i++){const q=SPR['wsp'+(1+i%3)];if(!q)continue;const yy=((i*61+G.t*220)%(H-20))+10;ctx.drawImage(q.im,Math.round(fx-q.im.width/2+Math.sin(i*3+G.t*9)*6),Math.round(yy))}ctx.restore()}}
 function drawCocoon(b,p){const st=b.st,c=st==1?Math.min(1,b.tt/4.6):st==2&&!b.burst?1:0;if(c<=0&&!b.flash)return;
  if(c>0){const pul=1+(b.pulse||0)*.5,sh=st==2?b.tt*2.2:0,cx=p.x+rnd(-sh,sh),cy=p.y+rnd(-sh,sh);
-  if(c>.35){ctx.fillStyle=`rgba(60,2,20,${Math.min(.92,(c-.35)*1.6)})`;ctx.beginPath();ctx.ellipse(cx,cy-6,(72-c*6)*pul,(96-c*8)*pul,0,0,7);ctx.fill()}
+  if(c>.35){ctx.fillStyle=`rgba(60,2,20,${Math.min(1,(c-.35)*1.8)})`;ctx.beginPath();ctx.ellipse(cx,cy-6,(72-c*6)*pul,(96-c*8)*pul,0,0,7);ctx.fill()}
   const N=Math.floor(8+c*58);for(let i=0;i<N;i++){const dir=i%2?1:-1,a=i*2.399+G.t*(1.2+(i%3)*.5)*dir,rr=(100-c*14+Math.sin(i*1.7)*8)*pul,px=cx+Math.cos(a)*rr*.76,py=cy-6+Math.sin(a)*rr*.98;const k=i%3?'petD':'petR',q=SPR[k];if(!q)continue;ctx.save();ctx.translate(Math.round(px),Math.round(py));ctx.rotate(Math.round(a*2)/2);ctx.imageSmoothingEnabled=false;ctx.drawImage(q.im,-6,-6);ctx.restore()}
   if(b.pulse>0){ctx.fillStyle=`rgba(120,0,30,${b.pulse*.9})`;ctx.fillRect(0,0,W,H)}}
  if(b.flash>0){ctx.fillStyle=`rgba(255,240,245,${b.flash})`;ctx.fillRect(0,0,W,H)}}
