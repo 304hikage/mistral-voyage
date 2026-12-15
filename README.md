@@ -33,6 +33,12 @@
 ![ショットとカラーショット](screenshots/shots.png)
 ![赤い大波](screenshots/color_wave.png)
 
+### 女王を倒したあと
+
+崩れた女王は薔薇の花びらになって風に舞い、散った場所から色の輪が広がって、国に色が還ります。地面のつぼみが咲き、色を取り戻した国民が走り寄って喜びます。
+
+![色が還る](screenshots/color_return.png)
+
 ### 女王の配下
 
 ![薔薇の騎士](screenshots/rose_knight.png)
