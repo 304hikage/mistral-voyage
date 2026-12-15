@@ -33,6 +33,7 @@
 ![ショットとカラーショット](screenshots/shots.png)
 ![赤い大波](screenshots/color_wave.png)
 ![六角形のバリア・花びらと火花・女王の後光と炎](screenshots/new_fx.png)
+![薔薇の繭（第二形態への変身）](screenshots/cocoon.png)
 
 ### 女王を倒したあと
 
