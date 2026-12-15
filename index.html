@@ -220,7 +220,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
  if(k=='c'){cycleInk();return}
  if([' ','z','enter','j'].includes(k))act()});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
-const PAD={x:64,y:H-64,R:30},BA={x:W-50,y:H-56,r:25},BB={x:W-108,y:H-34,r:18},BC={x:W-148,y:H-20,r:12};
+const PBT={x:8,y:56,w:24,h:20},PAD={x:64,y:H-64,R:30},BA={x:W-50,y:H-56,r:25},BB={x:W-108,y:H-34,r:18},BC={x:W-148,y:H-20,r:12};
 const pts=new Map();let touchUI=matchMedia('(pointer:coarse)').matches;
 function lp(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 cv.addEventListener('pointerdown',e=>{if(PORT.matches)return;initAudio();if(e.pointerType!='mouse')lockLand();if(e.pointerType!='mouse')touchUI=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
@@ -229,7 +229,7 @@ cv.addEventListener('pointerdown',e=>{if(PORT.matches)return;initAudio();if(e.po
  if(G.ph=='over'&&G.wait<=0&&inB(MB.home,lp(e))){goHome();return}
  if(G.ship.grab&&G.ph=='boss')mash();
  if(!['play','boss','bossIn','trans','dead'].includes(G.ph)||G.dlg){act();return}
- const p=lp(e);let role='A';if(Math.hypot(p.x-BC.x,p.y-BC.y)<BC.r+7)role='C';else if(Math.hypot(p.x-BB.x,p.y-BB.y)<BB.r+10)role='B';else if(p.x<W*.5)role='stick';
+ const p=lp(e);if(['play','boss'].includes(G.ph)&&p.x>=PBT.x-6&&p.x<=PBT.x+PBT.w+6&&p.y>=PBT.y-6&&p.y<=PBT.y+PBT.h+6){togglePause();return}let role='A';if(Math.hypot(p.x-BC.x,p.y-BC.y)<BC.r+7)role='C';else if(Math.hypot(p.x-BB.x,p.y-BB.y)<BB.r+10)role='B';else if(p.x<W*.5)role='stick';
  if(role=='B')colorShot();if(role=='C')cycleInk();
  pts.set(e.pointerId,{role,x:p.x,y:p.y,bx:clamp(p.x,PAD.R+6,W*.5-PAD.R),by:clamp(p.y,PAD.R+30,H-PAD.R-6)})});
 cv.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q)return;const p=lp(e);q.x=p.x;q.y=p.y});
@@ -264,7 +264,7 @@ function fireShot(s){const L=Math.min(3,s.lvl),pw=s.lvl>=5?1.7:s.lvl>=4?1.35:1,b
 const barCap=s=>1+s.lvl;
 function homeTarget(p){let best=null,bd=1e9;for(const t of targets()){if(t.boss&&!t.open)continue;const dx=dW(t.x-p.x),dy=t.y-p.y;const d=Math.hypot(dx,dy)+(dx<-20?160:0);if(d<bd){bd=d;best=t}}return best}
 function pickup(it){const s=G.ship;
- if(it.k=='ink'){s.ink[it.c]=Math.min(9,s.ink[it.c]+1);s.lastInk=it.c;if(s.ink[s.sel]<3&&s.ink[it.c]>=3)s.sel=it.c;sfx.drop();if(!G.inkHint){G.inkHint=1;G.hintT=3;G.hintS='色の 雫！ 3つで X（色ボタン）カラーショット　C（⇄）で 色を 選ぶ'}else if(s.ink[it.c]==3)popText(s.x,s.y-16,'カラーショット OK','#ffd23f');return}
+ if(it.k=='ink'){s.ink[it.c]=Math.min(9,s.ink[it.c]+1);s.lastInk=it.c;if(s.ink[s.sel]<3&&s.ink[it.c]>=3)s.sel=it.c;sfx.drop();if(s.ink[it.c]==3)popText(s.x,s.y-16,'カラーショット OK','#ffd23f');return}
  sfx.item();
  if(it.k=='P'){const T=it.s||'S';if(T!=s.shot){s.shot=T;s.lvl=1;s.bar=T=='B'?1:0;popText(s.x,s.y-14,SHOTS[T].n+'！（Lv1）',SHOTS[T].c)}else if(s.lvl<MAXLV){s.lvl++;popText(s.x,s.y-14,s.lvl>=4?SHOTS[T].n+' 威力 UP':'POWER UP',s.lvl>=4?SHOTS[T].c:'#ffd23f')}else{G.score+=1000;popText(s.x,s.y-14,'MAX 1000','#ffd23f')}}
  else{s.hp=Math.min(5,s.hp+1);popText(s.x,s.y-14,'LIFE UP','#ff5b7a')}}
@@ -678,8 +678,8 @@ function drawMonPage(m,sx,sy,sw,sh){const G_='#7dffa8',T_='#d6ffe2',O='#07140f',
   const ic=(i,f)=>{const y=sy+60+i*20;ctx.save();f(x1+8,y);ctx.restore()};
   ic(0,(x,y)=>{ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.7)';circle(x+2,y-1,3)});
   ic(1,(x,y)=>{ctx.fillStyle='rgba(255,210,63,.8)';circle(x,y,7)});ic(2,(x,y)=>{ctx.fillStyle=INKC[G.ship.sel]+'c0';circle(x,y,7);tx('色',x,y,8,'#fff','center')});
-  ic(3,(x,y)=>{ctx.fillStyle='rgba(255,255,255,.25)';circle(x,y,7);tx('⇄',x,y,8,'#fff','center')});ic(4,(x,y)=>{ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(x-7,y-5,14,10)});
-  ['左半分を なぞって 移動','SHOT：ショット','色：カラーショット','⇄：色の 切り替え','画面下の 一時停止 ボタン'].forEach((d,i)=>tx(d,x1+22,sy+60+i*20,10,T_,'left',O));
+  ic(3,(x,y)=>{ctx.fillStyle='rgba(255,255,255,.25)';circle(x,y,7);tx('⇄',x,y,8,'#fff','center')});ic(4,(x,y)=>{ctx.fillStyle='rgba(20,8,14,.6)';ctx.fillRect(x-7,y-6,14,12);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.strokeRect(x-7,y-6,14,12);ctx.fillStyle='#fff';ctx.fillRect(x-3,y-3,2,6);ctx.fillRect(x+1,y-3,2,6)});
+  ['左半分を なぞって 移動','SHOT：ショット','色：カラーショット','⇄：色の 切り替え','左上の ボタン：一時停止'].forEach((d,i)=>tx(d,x1+22,sy+60+i*20,10,T_,'left',O));
   tx('まずは 敵を 撃ちながら、右へ 進もう！',sx+sw/2,sy+162,11,'#ffe08a','center',O)}
  else if(m.pg==1){tx('P の カプセルを 取ると、ショットが 変わる。',x0,sy+42,10,T_,'left',O);
   [['S','まっすぐ 速く 撃つ'],['H','敵を 追いかける'],['W','扇の 形に 広がる'],['B','バリアで 敵の弾を 防ぐ']].forEach(([T,d],i)=>{const y=sy+66+i*24,c=tint('cap',SHOTS[T].c);if(c){ctx.imageSmoothingEnabled=false;ctx.drawImage(c,x0+2,y-6)}tx(T,x0+8,y+.5,9,'#2a1018','center',SHOTS[T].c);tx(SHOTS[T].n,x0+26,y,11,SHOTS[T].c,'left',O);tx(d,x0+118,y,10,T_,'left',O)});
@@ -847,7 +847,8 @@ function draw(){
  if(paused&&!MON)drawPause();if(MON)drawMon();
 }
 
-function drawPad(){const st=stickV(),bx=st.q?st.q.bx:PAD.x,by=st.q?st.q.by:PAD.y;
+function drawPause_btn(){if(!['play','boss'].includes(G.ph))return;const b=PBT;ctx.fillStyle='rgba(20,8,14,.45)';rr(b.x,b.y,b.w,b.h,5);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect?ctx.roundRect(b.x,b.y,b.w,b.h,5):ctx.rect(b.x,b.y,b.w,b.h);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(b.x+8,b.y+5,3,10);ctx.fillRect(b.x+13,b.y+5,3,10)}
+function drawPad(){drawPause_btn();const st=stickV(),bx=st.q?st.q.bx:PAD.x,by=st.q?st.q.by:PAD.y;
  ctx.fillStyle='rgba(255,255,255,.14)';circle(bx,by,PAD.R+6);ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx,by,PAD.R+6,0,7);ctx.stroke();
  ctx.fillStyle=st.q?'rgba(255,255,255,.75)':'rgba(255,255,255,.45)';circle(bx+st.x*PAD.R,by+st.y*PAD.R,14);
  const a=holdA();ctx.fillStyle=a?'rgba(255,210,63,.75)':'rgba(255,210,63,.4)';circle(BA.x,BA.y,BA.r);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(BA.x,BA.y,BA.r,0,7);ctx.stroke();tx('SHOT',BA.x,BA.y,10,'#fff','center');
