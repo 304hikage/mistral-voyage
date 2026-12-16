@@ -993,8 +993,21 @@ function drawHUD(){const s=G.ship;
  if(s.grab){const g=s.grab,sx=sxOf(s.x);tx('連打！',sx,s.y-24,13,Math.floor(G.t*10)%2?'#fff':'#ffd23f','center');ctx.fillStyle='rgba(0,0,0,.5)';rr(sx-16,s.y+15,32,5,2);ctx.fillStyle='#ffd23f';rr(sx-16,s.y+15,32*g.m/g.need,5,2)}
  if(G.hintT>0&&!G.banner)tx(G.hintS,W/2,H-42,13,'#ffd23f','center')}
 function drawBanner(){const b=G.banner,a=Math.min(1,b.t*4,(b.d-b.t)*3);ctx.save();ctx.globalAlpha=Math.max(0,a);if(!/^(STAGE|WARNING)|色が 還った|パレットを 手に入れた/.test(b.text)){const h=b.text&&b.sub?26:16,y=30;ctx.fillStyle='rgba(22,10,16,.6)';ctx.fillRect(W/2-120,y,240,h);if(b.text)tx(b.text,W/2,y+8,11,'#ffd23f','center');if(b.sub)tx(b.sub,W/2,y+(b.text?19:8),9,'#fff','center');ctx.restore();return}if(b.text){const warn=b.text=='WARNING';ctx.fillStyle=warn?'rgba(160,0,30,.75)':'rgba(22,10,16,.65)';ctx.fillRect(0,H/2-34,W,b.sub?58:36);tx(b.text,W/2,H/2-17,warn?24:18,warn?'#fff':'#ffd23f','center')}if(b.sub)tx(b.sub,W/2,b.text?H/2+8:H-42,b.text?12:13,'#fff','center');ctx.restore()}
+const LOGOK={};
+function logoLayers(){if(LOGOK.g)return LOGOK.g;if(!SPR.logo)return null;const im=SPR.logo.im,w=im.width,h=im.height,mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ const sg=mk().getContext('2d');sg.drawImage(im,0,0);const P=sg.getImageData(0,0,w,h).data,gc=mk(),gx=gc.getContext('2d'),gd=gx.createImageData(w,h),L=[0,1,2,3].map(()=>{const c=mk(),x=c.getContext('2d');return{c,x,d:x.createImageData(w,h)}});
+ for(let i=0;i<P.length;i+=4){const r=P[i],g=P[i+1],b=P[i+2],a=P[i+3],v=(r*.3+g*.55+b*.15)*.9+14;gd.data[i]=gd.data[i+1]=gd.data[i+2]=v;gd.data[i+3]=a;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),dd=mx-mn;if(a<10||mx<50||dd/mx<.28)continue;let hh=mx==r?((g-b)/dd+6)%6:mx==g?(b-r)/dd+2:(r-g)/dd+4;hh*=60;
+  const st=hh<8||hh>=300?0:hh<40?2:hh<165?0:hh<240?1:3,t=L[st].d.data;t[i]=r;t[i+1]=g;t[i+2]=b;t[i+3]=a}
+ gx.putImageData(gd,0,0);L.forEach(l=>l.x.putImageData(l.d,0,0));LOGOK.L=L.map(l=>l.c);return LOGOK.g=gc}
+function drawLogo(x,y){const g=logoLayers();if(!g){spr('logo',x,y,0);return}ctx.imageSmoothingEnabled=false;ctx.drawImage(g,x,y);
+ for(let k=0;k<4;k++){if(!SAVE.cl[k+1])continue;let a=1;if(!((SAVE.lg||0)>>k&1)){if(G.lgS==null)G.lgS=G.t;const st=G.lgS+.9+k*1.4;a=clamp((G.t-st)/1.6,0,1);
+   if(a>0&&!G['lgs'+k]){G['lgs'+k]=1;try{tone(880,.2,'triangle',.03,1320);setTimeout(()=>tone(1320,.3,'triangle',.03,1760),120)}catch(e){}}
+   if(a>0&&a<1&&Math.random()<.5){ctx.fillStyle=PALS[k].col;circle(x+20+Math.random()*226,y+10+Math.random()*93,1.5)}
+   if(a>=1){SAVE.lg=(SAVE.lg||0)|1<<k;saveGame()}}
+  if(a>0){ctx.globalAlpha=a;ctx.drawImage(LOGOK.L[k],x,y);ctx.globalAlpha=1}}}
 function drawTitle(){ctx.fillStyle='rgba(30,14,22,.35)';ctx.fillRect(0,0,W,H);
- if(SPR.logo){spr('logo',W/2-133,8+Math.sin(G.t*1.6)*2,0);tx('ミストラル・ボヤージュ',W/2,134,13,'#ffffff','center','#2a1018')}else{tx('MISTRAL VOYAGE',W/2,70,38,'#ffffff','center','#2a1018');tx('ミストラル・ボヤージュ',W/2,104,18,'#ffd9e0','center')}
+ if(SPR.logo){drawLogo(W/2-133,Math.round(8+Math.sin(G.t*1.6)*2));tx('ミストラル・ボヤージュ',W/2,134,13,'#ffffff','center','#2a1018')}else{tx('MISTRAL VOYAGE',W/2,70,38,'#ffffff','center','#2a1018');tx('ミストラル・ボヤージュ',W/2,104,18,'#ffd9e0','center')}
  drawShip(W/2,166+Math.sin(G.t*2.5)*5,1,0,G.t);
  if(G.ph=='title'&&Math.floor(G.t*2)%2)tx('タップ / スペースキーで スタート',W/2,200,14,'#ffd23f','center');
  if(!G.dlg){tx('試作版　STAGE 1　カーマイン・ガーデン',W/2,222,11,'#fff','center');if(hi)tx('HI SCORE '+hi,W/2,240,10,'#ffd9e0','center')}}
