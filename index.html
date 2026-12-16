@@ -358,7 +358,7 @@ function updMQ(dt,s){const m=G.mq;m.t+=dt;m.fl=Math.max(0,m.fl-dt);m.wf=Math.max
   if(m.t>4.8&&!m.said2){m.said2=1;say(MQ_CLEAR,()=>{const first=!SAVE.cl[2];SAVE.cl[2]=1;PALS[1].c=['s','a','l','w'];saveGame();sfx.item();playBGM('fan2');banner(first?'海の国のパレットを 手に入れた！':'海の国に 色が 還った',first?'青・水色・紺・白が どの国でも 使える':'国民たちが 元の 姿に 戻った',4.5);m.st='end';m.t=0})}return}
  if(m.st=='end'){if(m.t>4.8&&G.ph=='play'){G.ph='clear';G.wait=.8;saveHi()}return}
  // attacks
- const a=m.atk;a.t+=dt;const end=ex=>{m.atk=null;m.cd=1.1;if(ex&&m.hp>0){go('expose');const o=mqOrb(m);popText(wx(o.x),o.y-36,'今だ！','#bfefff');tone(1200,.15,'triangle',.04,1800);tone(1600,.2,'triangle',.03,2400)}else go('hover')};
+ const a=m.atk;a.t+=dt;const end=ex=>{m.atk=null;m.cd=1.1;if(ex&&m.hp>0){go('expose');const o=mqOrb(m);tone(1200,.15,'triangle',.04,1800);tone(1600,.2,'triangle',.03,2400)}else go('hover')};
  if(a.k=='breath'){m.drift=45;toward(W-125,clamp(s.y,50,200),2.5);if(a.t>.7&&a.t<2.1){a.e=(a.e||0)-dt;if(a.e<=0){a.e=.07;const mx=m.hx-30,my=m.hy+8,ba=Math.atan2(s.y-my,ssx-mx)+rnd(-.22,.22),v=rnd(130,170);G.eb.push({x:wx(mx),y:my,vx:Math.cos(ba)*v,vy:Math.sin(ba)*v,k:'dust',r:7,l:4,t:0,sz:Math.floor(Math.random()*3)});if(Math.random()<.3)noise(.15,.03)}}if(a.t>2.4)end(1);return}
  if(a.k=='cross'){if(a.t<.7){m.drift=45;toward(W-90,m.hy,1);return}m.drift=0;m.ha=Math.PI;m.hv=250;m.hx-=250*dt;m.hy=135+Math.sin(m.hx*.018+a.v)*75;if(!a.snd){a.snd=1;tone(110,.6,'sawtooth',.05,60)}
   if(m.hx<-80&&m.seg[m.seg.length-1].x<-60){m.hx=W+130;m.hy=rnd(80,180);m.ha=Math.PI;m.hv=120;m.tr=[];for(let i=0;i<500;i++)m.tr.push({x:m.hx+i*.8,y:m.hy});end()}return}
