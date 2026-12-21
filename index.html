@@ -343,7 +343,7 @@ function updMQ(dt,s){const m=G.mq;m.t+=dt;m.fl=Math.max(0,m.fl-dt);m.wf=Math.max
    else m.hide=1;
    if(!m.uw){s.inv=Math.max(s.inv,.6);const k=Math.min(1,T/1.2)*1.6;s.x=wrap(s.x+(m.x-ssx)*k*dt);s.y+=(WBASE-s.y)*k*dt;if(T>2.2)G.uwFade=clamp((T-2.2)/.9,0,1);
     if(T>3.2){m.uw=1;G.uw=1;G.en=[];G.eb=[];G.cs=[];G.wr=[];s.x=wrap(G.cam-W/2+90);s.y=120;s.inv=2.5;G.uwFade=1;sfx.wave();banner('海の 底','渦潮に 巻き込まれた！',2.4)}}
-   if(T>4.8){m.wf=1;sfx.flash();becomeDragon();for(let i=0;i<14;i++)G.fx.push({k:'spr',s:'kbb'+(1+i%2),x:wx(W-120+rnd(-40,40)),y:GY-rnd(0,30),vx:rnd(-20,20),vy:-rnd(60,140),l:1,m:1,a:0});G.shake=1.2;playBGM('mq',1.12)}return}
+   if(T>4.8){m.wf=1;sfx.flash();becomeDragon();for(let i=0;i<14;i++)G.fx.push({k:'spr',s:'kbb'+(1+i%2),x:wx(W-120+rnd(-40,40)),y:GY-rnd(0,30),vx:rnd(-20,20),vy:-rnd(60,140),l:1,m:1,a:0});G.shake=1.2;playBGM('drg')}return}
   return}
  // ---- dragon ----
  if(m.drift)for(const p of m.tr)p.x+=m.drift*dt;{const h={x:m.hx,y:m.hy};if(m.tr.length>1&&Math.hypot(m.hx-m.tr[1].x,m.hy-m.tr[1].y)<2)m.tr[0]=h;else m.tr.unshift(h);if(m.tr.length>300)m.tr.pop()}placeSegs(m);
@@ -407,6 +407,14 @@ function drawGemHUD(){const s=G.ship;if(!G.mq)return;tx('宝石化',10,59,9,'#c8
  SONGS.mq={bpm:126,spb:4,loop:true,tracks:[trk(ost,'str',.03),trk(BR,'brass',.05,-12),trk(PAD,'pad',.016),trk(BS,'bass',.09),trk(bars(8,'X - - x X - - - X - - x X - x x'),'taiko',.55),trk(bars(8,'- - - - x - - - - - - - x - - -'),'snare',.05)]};
  SONGS.fan2=Object.assign({},SONGS.fan,{next:'sea'})}
 
+{// sea dragon: deep, mysterious, heavy (D minor with a phrygian Eb)
+ const CH=[['D','F','A'],['Bb','D','F'],['G','Bb','D'],['A','C#','E'],['D','F','A'],['Eb','G','Bb'],['C','E','G'],['A','C#','E']];
+ const P=[0,2,1,2,0,2,1,2,0,2,1,2,0,1,2,1];
+ const ost=CH.map(c=>P.map(k=>c[k]+(k==2?'4':'3')).join(' ')).join(' | ');
+ const MEL=`D5 = = = A4 = = = F5 = E5 = D5 = = = | D5 = = = F5 = = = Bb5 = A5 = F5 = = = | G5 = = = Bb4 = = = D5 = C5 = Bb4 = = = | A4 = = = = = = = C#5 = E5 = A5 = = = | D6 = = = C6 = A5 = F5 = = = D5 = = = | Eb5 = = = G5 = = = Bb5 = = = G5 = Eb5 = | E5 = = = G5 = = = C6 = Bb5 = G5 = E5 = | C#5 = = = E5 = = = A5 = = = = = - -`;
+ const PAD=CH.map(c=>`${c[0]}3+${c[1]}3+${c[2]}3 `+Array(15).fill('=').join(' ')).join(' | ');
+ const BS=CH.map(c=>{const r=c[0];return `${r}2 = = = ${r}2 - ${r}2 - ${r}2 = = = ${r}3 - ${r}2 -`}).join(' | ');
+ SONGS.drg={bpm:112,spb:4,loop:true,tracks:[trk(ost,'pluck',.03),trk(MEL,'bell',.06),trk(MEL,'str',.022,-12),trk(PAD,'pad',.02),trk(BS,'bass',.1),trk(bars(8,'X - - - - - x - X - - - - - x x'),'taiko',.5),trk(bars(8,'X - - - - - - - - - - - - - - -'),'timp',.35),trk(bars(8,'- - x - - - x - - - x - - - x -'),'hat',.008)]}}
 let G=null,paused=false,MON=null;const PM={sel:0,cf:null};
 const DEV_X=[820,1520,2220,2920],TUR_X=[560,700,1100,1260,1800,1950,2450,2600,2750],ARCH_X=[990,1180,1700,2080,2340,2680,2860];
 const SAVE=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('mv_save')||'{}')}catch(e){}const o=Object.assign({cl:{},pal:['g','y','p','r'],story:0,tut:0,vol:{m:4,s:4}},d);if(!o.vol||typeof o.vol.m!='number')o.vol={m:4,s:4};if(!Array.isArray(o.pal)||o.pal.length!=4||!o.pal.every(c=>'gyprsalw'.includes(c))&&new Set(o.pal).size==4)o.pal=['g','y','p','r'];return o})();
@@ -635,6 +643,7 @@ function update(dt){
  if(G.hs>0){G.hs-=dt;return}
  if(G.dive){updDive(dt);return}
  const s=G.ship;s.inv=Math.max(0,s.inv-dt);if(s.shield>0)s.shield-=dt;if(G.uwFade>0)G.uwFade-=dt*.7;
+ if(G.uw&&!(s.dead>0)&&Math.random()<dt*(s.trail>.1?16:6)){const f=s.face||1,b=Math.random()<.3;G.fx.push({k:'spr',s:b?'kbb1':'kbb2',x:wrap(s.x-f*rnd(16,22)),y:s.y+rnd(-4,5),vx:-f*rnd(10,30),vy:-rnd(22,40),l:.9,m:.9,a:0,sc:b?.5:.6})}
  if(s.dead>0){s.dead-=dt;if(s.dead<=0&&s.hp>0){s.dead=0;s.x=wrap(G.cam-W/2+60);s.y=130;s.inv=2.5;popText(s.x,s.y-16,'残り '+s.hp,'#fff')}}
  // move (auto scroll to the right; stops while a color device is on screen)
  const stop=G.en.some(e=>(e.k=='dev'&&sxOf(e.x)<(STG==2?W-60:W-150))||e.k=='knight');const scroll=(G.ph=='play'&&!G.lock&&!stop)?SCR:0;
@@ -698,7 +707,7 @@ function drawShip(x,y,f,inv,t){
  if(inv>0&&Math.floor(inv*18)%2)return;
  const sh=G.ship,icon=t===0;ctx.save();ctx.translate(x,y);ctx.scale(f,1);
  const fk=sh.trail>.1&&!icon?(Math.floor(t*20)%2?'sF3':'sF2'):(Math.floor(G.t*16)%2?'sF1':null);
- if(fk){const q=SPR[fk];if(q)spr(fk,-17-q.im.width+2,-1-(q.im.height>>1),0)}
+ if(fk&&!(G.uw&&!icon)){const q=SPR[fk];if(q)spr(fk,-17-q.im.width+2,-1-(q.im.height>>1),0)}
  ctx.save();ctx.translate(-2,-9);ctx.rotate(icon?0:Math.sin(G.t*5)*.12);spr('sAnt',-11,-13,0);ctx.restore();
  spr('sBody',-20,-12,0);
  const ek=sh.grab&&!icon?'sEyeX':(!icon&&(G.t%3.3)<.13?'sEyeC':'sEyeO');spr(ek,-8,-10,0);
@@ -1011,7 +1020,7 @@ function drawTitle(){ctx.fillStyle='rgba(30,14,22,.35)';ctx.fillRect(0,0,W,H);
  if(SPR.logo){drawLogo(W/2-133,Math.round(8+Math.sin(G.t*1.6)*2));tx('ミストラル・ボヤージュ',W/2,134,13,'#ffffff','center','#2a1018')}else{tx('MISTRAL VOYAGE',W/2,70,38,'#ffffff','center','#2a1018');tx('ミストラル・ボヤージュ',W/2,104,18,'#ffd9e0','center')}
  drawShip(W/2,166+Math.sin(G.t*2.5)*5,1,0,G.t);
  if(G.ph=='title'&&Math.floor(G.t*2)%2)tx('タップ / スペースキーで スタート',W/2,200,14,'#ffd23f','center');
- if(!G.dlg){tx('試作版　STAGE 1　カーマイン・ガーデン',W/2,222,11,'#fff','center');if(hi)tx('HI SCORE '+hi,W/2,240,10,'#ffd9e0','center')}}
+ if(!G.dlg){tx('試作版　STAGE 2　アジュール・オリゾンまで 遊べます',W/2,222,11,'#fff','center');if(hi)tx('HI SCORE '+hi,W/2,240,10,'#ffd9e0','center')}}
 function drawEnd(){ctx.fillStyle='rgba(20,8,14,.6)';ctx.fillRect(0,0,W,H);const ok=G.ph=='clear';
  tx(ok?(G.cont?'つづく':'STAGE CLEAR'):'GAME OVER',W/2,82,32,ok?'#ffd23f':'#ff5b7a','center');tx('SCORE '+G.score,W/2,122,15,'#fff','center');tx('HI SCORE '+Math.max(hi,G.score),W/2,142,12,'#ffd9e0','center');if(G.cont)tx(G.cont==2?'ラピスマーキスの 屋敷へ……（続きは 次回の 更新で）':'海竜騎士を 追って、海の 中へ……（続きは 次回の 更新で）',W/2,166,10,'#bfefff','center');
  
@@ -1093,7 +1102,7 @@ function draw(){
   for(const p of G.pb){const x=sxOf(p.x);if(p.pr){spr('prl',x-5,p.y-5,0);continue}if(SPR.bul){const im=p.t&&p.t!='S'?tint('bul',SHOTS[p.t].c):SPR.bul.im;ctx.save();ctx.translate(Math.round(x),Math.round(p.y));ctx.rotate(Math.atan2(p.vy,p.vx));ctx.imageSmoothingEnabled=false;const sc=(p.t=='W'||p.t=='H'?.8:1)*(1+(p.big||0)*.22);if(p.big){ctx.fillStyle=(SHOTS[p.t]||SHOTS.S).c+(p.big>1?'66':'40');ctx.beginPath();ctx.ellipse(0,0,9*sc,4.5*sc,0,0,7);ctx.fill()}ctx.scale(sc,sc);ctx.drawImage(im,-11,-4);ctx.restore()}else{ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x,p.y,5,2,Math.atan2(p.vy,p.vx),0,7);ctx.fill()}}
   for(const b of G.eb){const x=sxOf(b.x);if(x>-10&&x<W+10)drawEB(b,x)}
  }
- for(const f of G.fx){const x=sxOf(f.x);if(f.k=='flk'){drawFlake(f,x);continue}if(f.k=='spc'){drawSpc(f,x);continue}if(f.k=='spl'||f.k=='mz'){drawFx(f,x);continue}if(f.k=='zap'||f.k=='vine'||f.k=='ring'||f.k=='wave'||f.k=='lf'||f.k=='qp'){drawSpecial(f,x);continue}ctx.globalAlpha=Math.min(1,f.l/f.m*1.5);if(f.k=='txt')tx(f.s,x,f.y,10,f.c,'center');else if(f.k=='cit'){const ci=Math.max(0,['#ff5b7a','#ffd23f','#ff8a3d','#c46bff'].indexOf(f.c));spr('cc'+ci,x-9,f.y-11,0)}else if(f.k=='petal')drawPetal(f,x);else if(f.k=='spr'){const q=SPR[f.s];if(q){ctx.save();ctx.translate(Math.round(x),Math.round(f.y));ctx.rotate(f.a*.6);ctx.drawImage(q.im,-(q.im.width>>1),-(q.im.height>>1));ctx.restore()}}else drawSpark(f,x);ctx.globalAlpha=1}
+ for(const f of G.fx){const x=sxOf(f.x);if(f.k=='flk'){drawFlake(f,x);continue}if(f.k=='spc'){drawSpc(f,x);continue}if(f.k=='spl'||f.k=='mz'){drawFx(f,x);continue}if(f.k=='zap'||f.k=='vine'||f.k=='ring'||f.k=='wave'||f.k=='lf'||f.k=='qp'){drawSpecial(f,x);continue}ctx.globalAlpha=Math.min(1,f.l/f.m*1.5);if(f.k=='txt')tx(f.s,x,f.y,10,f.c,'center');else if(f.k=='cit'){const ci=Math.max(0,['#ff5b7a','#ffd23f','#ff8a3d','#c46bff'].indexOf(f.c));spr('cc'+ci,x-9,f.y-11,0)}else if(f.k=='petal')drawPetal(f,x);else if(f.k=='spr'){const q=SPR[f.s];if(q){ctx.save();ctx.translate(Math.round(x),Math.round(f.y));ctx.rotate(f.a*.6);if(f.sc)ctx.scale(f.sc,f.sc);ctx.drawImage(q.im,-(q.im.width>>1),-(q.im.height>>1));ctx.restore()}}else drawSpark(f,x);ctx.globalAlpha=1}
  if(G.mq&&G.mq.wf>0){ctx.fillStyle=`rgba(255,255,255,${G.mq.wf})`;ctx.fillRect(-10,-10,W+20,H+20)}
  if(G.dive||G.uwFade>0||G.cont&&G.ph=='clear'){const a=G.dive?(G.dive.up?clamp((G.dive.t-1.1)/1.6,0,1):G.dive.sp?clamp((G.dive.t-G.dive.spT-.2)/1.1,0,1):0):G.uwFade>0&&G.ph!='clear'?G.uwFade:1;ctx.fillStyle=`rgba(18,52,120,${a*.92})`;ctx.fillRect(-10,-10,W+20,H+20)}
  ctx.setTransform(S,0,0,S,0,0);
