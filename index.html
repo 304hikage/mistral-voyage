@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="ミストラル">
 <title>ミストラル・ボヤージュ</title>
-<meta name="claude:search" content="色を奪われた灰色の世界を、丸い宇宙船で右へ進む横スクロールシューティングゲームの試作版。画面のスティックとボタンで操作する。花畑の基地で葉っぱやミツバチの敵を倒し、色を吸い取る装置を壊して、薔薇の女王のボスと戦う。ボスを倒すと花畑に赤い色が戻る。ドット調のかわいいシューティング、横スクロールSTG。">
+<meta name="claude:search" content="色を奪われた灰色の世界に色を取り戻す、横スクロールシューティングゲーム。絵の具とインクの飛行船ゴッチャ号に乗り、画面のスティックとボタン、またはキーボードで操作する。花の国では薔薇の女王と、海の国では海の上と海の中を進んで宝石商のボスと戦う。STAGE 2まで遊べる。ボスを倒すと国に色が戻る。ドット絵のレトロなシューティング、横スクロールSTG。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -417,7 +417,7 @@ function drawGemHUD(){const s=G.ship;if(!G.mq)return;tx('宝石化',10,59,9,'#c8
  SONGS.drg={bpm:112,spb:4,loop:true,tracks:[trk(ost,'pluck',.03),trk(MEL,'bell',.06),trk(MEL,'str',.022,-12),trk(PAD,'pad',.02),trk(BS,'bass',.1),trk(bars(8,'X - - - - - x - X - - - - - x x'),'taiko',.5),trk(bars(8,'X - - - - - - - - - - - - - - -'),'timp',.35),trk(bars(8,'- - x - - - x - - - x - - - x -'),'hat',.008)]}}
 let G=null,paused=false,MON=null;const PM={sel:0,cf:null};
 const DEV_X=[820,1520,2220,2920],TUR_X=[560,700,1100,1260,1800,1950,2450,2600,2750],ARCH_X=[990,1180,1700,2080,2340,2680,2860];
-const SAVE=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('mv_save')||'{}')}catch(e){}const o=Object.assign({cl:{},pal:['g','y','p','r'],story:0,tut:0,vol:{m:4,s:4}},d);if(!o.vol||typeof o.vol.m!='number')o.vol={m:4,s:4};if(!Array.isArray(o.pal)||o.pal.length!=4||!o.pal.every(c=>'gyprsalw'.includes(c))&&new Set(o.pal).size==4)o.pal=['g','y','p','r'];return o})();
+const SAVE=(()=>{let d={};try{d=JSON.parse(localStorage.getItem('mv_save')||'{}')}catch(e){}const o=Object.assign({cl:{},pal:['g','y','p','r'],story:0,tut:0,vol:{m:4,s:4},hs:{}},d);if(!o.hs||typeof o.hs!='object')o.hs={};if(!o.vol||typeof o.vol.m!='number')o.vol={m:4,s:4};if(!Array.isArray(o.pal)||o.pal.length!=4||!o.pal.every(c=>'gyprsalw'.includes(c))&&new Set(o.pal).size==4)o.pal=['g','y','p','r'];return o})();
 function saveGame(){try{localStorage.setItem('mv_save',JSON.stringify(SAVE))}catch(e){}}
 function newWorld(ph){
  G={ph,t:0,cam:240,startCam:240,score:0,shake:0,kills:0,spawnT:2.5,banner:null,dlg:null,boss:null,lock:false,hintT:0,hintS:'',bossScore:0,
@@ -523,7 +523,7 @@ const sxOf=x=>W/2+dW(x-G.cam);
 
 /* ---------- damage ---------- */
 function hurtShip(){const s=G.ship;if(s.inv>0||s.dead>0||G.ph!='play'&&G.ph!='boss')return;if(s.shield>0){s.shield=0;s.inv=1;G.fx.push({k:'spr',s:'bsx',x:s.x,y:s.y,vx:0,vy:0,l:.3,m:.3,a:0});sfx.puff();return}s.hp--;s.gem=0;s.grab=null;G.shake=.8;sfx.boom();burst(s.x,s.y,'#ffffff',22,120);burst(s.x,s.y,'#ffd23f',16,90);s.lvl=Math.max(1,s.lvl-1);s.dead=1.3;if(G.boss&&G.boss.atk&&G.boss.atk.k=='grab')G.boss.atk.ph='back';if(s.hp<=0){s.dead=99;burst(s.x,s.y,'#ffd23f',30,140);sfx.boom();G.ph='over';G.wait=1;G.ship.grab=null;saveHi();stopBGM();setTimeout(overSE,700)}}
-function saveHi(){if(G.score>hi){hi=G.score;try{localStorage.setItem('mv_hi',hi)}catch(e){}}}
+function saveHi(){if(G.score>(SAVE.hs[STG]||0)){SAVE.hs[STG]=G.score;saveGame()}if(G.score>hi){hi=G.score;try{localStorage.setItem('mv_hi',hi)}catch(e){}}}
 function killEnemy(e){if(e.k=='knight'){e.dead=0;if(e.down)return;e.down=1;e.st='down';e.t=0;e.hp=0;G.eb=[];G.score+=e.sc;G.shake=1;sfx.boom();noise(1,.12);burst(e.x,GY-30,'#ffffff',20,150);popText(e.x,GY-60,''+e.sc);return}G.score+=e.sc;G.kills++;if(S2K[e.k])s2Kill(e);const col=encOf(e);splash(e.x,e.k=='dev'?GY-40:e.y,col,true);burst(e.x,e.y,col,e.k=='dev'?18:5,e.k=='dev'?140:80);if(e.k=='dev')(G.wr=G.wr||[]).push(e.x);{const c=KIND2INK[e.k];if(c&&(e.k!='leaf'||Math.random()<.6))inkDrop(e.x,e.k=='dev'?GY-60:e.y,c,e.k=='dev'?3:1)}e.k=='dev'?(sfx.boom(),setTimeout(jingle,350)):sfx.pop();popText(e.x,e.y-10,''+e.sc);
  if(e.k=='dev'){colorTo=Math.min(.32,colorTo+(STG==2?.16:.08));G.items.push({k:'P',s:pType(),x:e.x,y:e.y-30,l:10,t:0});const n=devLeft()-1;if(n==2&&STG==1)G.knightT=3.6;banner(n?'吸色装置を 壊した！':'吸色装置を 全て 壊した！',n?'残り '+n:STG==2?(G.uw?'海面へ 浮上する！':'海竜騎士を 追え！'):'基地の 奥から 何かが 来る…',2);if(!n){G.wait=2.2;if(STG==2)G.diveSoon=true;else G.bossSoon=true}}
  else if(G.kills%9==0)G.items.push({k:'P',s:pType(),x:e.x,y:e.y,l:9,t:0})}
@@ -931,7 +931,7 @@ function drawMonPage(m,sx,sy,sw,sh){const G_='#7dffa8',T_='#d6ffe2',O='#07140f',
   [['S','まっすぐ 速く 撃つ'],['H','敵を 追いかける'],['W','扇の 形に 広がる'],['B','バリアで 敵の弾を 防ぐ']].forEach(([T,d],i)=>{const y=sy+66+i*24,q=SPR['it'+T];if(q)spr('it'+T,x0+8-(q.im.width>>1),y-(q.im.height>>1),0);tx(SHOTS[T].n,x0+26,y,11,SHOTS[T].c,'left',O);tx(d,x0+118,y,10,T_,'left',O)});
   tx('同じ ショットを 取ると Lvアップ（最大 Lv5）',sx+sw/2,sy+168,10,'#ffe08a','center',O)}
  else{tx('敵を 倒すと、色の しずくが 落ちる。',x0,sy+40,10,T_,'left',O);tx('しずくを 3つ 集めると、カラーショットを 1回 撃てる！',x0,sy+56,10,T_,'left',O);
-  const DS={g:'蔓が 敵を 縛りつける',y:'稲妻が 敵から 敵へ 走る',p:'つぼみが 花粉の 爆発に',r:'大波が 敵を 押し流す'};
+  const DS={g:'蔓が 敵を 縛りつける',y:'稲妻が 敵から 敵へ 走る',p:'つぼみが 花粉の 爆発に',r:'大波が 敵を 押し流す',s:'結晶が 敵と 弾を 凍らせる',a:'泡が 敵の 弾を 防ぐ',l:'渦が 敵を 引き寄せる',w:'壁で 跳ね返り、敵を 貫く'};
   curPal().forEach((c,i)=>{const y=sy+78+i*20,im=inkIm(c);if(im){ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x0+2,y-6)}tx(INKN[c]||'',x0+20,y,11,INKC[c]||'#fff','left',O);tx(DS[c]||'',x0+112,y,10,T_,'left',O)});
   tx('C（⇄）で 色を 選び、X（色）で 発射',sx+sw/2,sy+166,10,'#ffe08a','center',O)}
  const hy=sy+sh-13;if(m.first&&m.pt<MON_LOCK){const f=m.pt/MON_LOCK;ctx.fillStyle='rgba(125,255,168,.2)';ctx.fillRect(sx+sw/2-50,hy-2,100,4);ctx.fillStyle=G_;ctx.fillRect(sx+sw/2-50,hy-2,100*f,4)}
@@ -988,7 +988,7 @@ function drawDlg(){const d=G.dlg,[name,text]=d.lines[d.i];const y=H-82;ctx.fillS
  const lines=wrapLines(text.slice(0,Math.floor(d.c)),W-60-px,13);lines.slice(0,3).forEach((l,i)=>tx(l,28+px,y+18+i*18,13,'#fff'));
  if(d.c>=text.length&&Math.floor(G.t*3)%2)tx('▼',W-30,y+58,11,'#ffd23f','center')}
 function drawHUD(){const s=G.ship;
- tx('SCORE '+String(G.score).padStart(7,'0'),10,12,12,'#fff');tx('HI '+String(Math.max(hi,G.score)).padStart(7,'0'),10,27,10,'#ffd9e0');
+ tx('SCORE '+String(G.score).padStart(7,'0'),10,12,12,'#fff');tx('HI '+String(Math.max(SAVE.hs[STG]||0,G.score)).padStart(7,'0'),10,27,10,'#ffd9e0');
  ctx.save();ctx.translate(16,43);ctx.scale(.55,.55);ctx.translate(0,0);const tr=s.trail;s.trail=0;drawShip(0,0,1,0,0);s.trail=tr;ctx.restore();tx('× '+Math.max(0,s.hp),30,43,11,'#fff');drawGemHUD();
  tx(SHOTS[s.shot].n,W-52,12,11,SHOTS[s.shot].c,'right');for(let i=0;i<MAXLV;i++){ctx.fillStyle=i<s.lvl?(i>=3?'#ff7a3d':'#ffd23f'):'rgba(0,0,0,.35)';rr(W-47+i*9,7,7,10,2)}
  {const nx=s.sel;curPal().forEach((c,i)=>{const x=W-104+i*26,y=30,n=s.ink[c],ok=n>=3,im=inkIm(c);if(c==nx){ctx.strokeStyle=Math.floor(G.t*4)%2?'#fff':'#ffd23f';ctx.lineWidth=1;ctx.strokeRect(x-6.5,y-8.5,24,17)}ctx.globalAlpha=n?1:.35;if(im){ctx.imageSmoothingEnabled=false;ctx.drawImage(im,x-4,Math.round(y-6-(ok?Math.abs(Math.sin(G.t*5))*2:0)))}ctx.globalAlpha=1;tx(''+n,x+10,y+1,9,ok?'#ffd23f':'#fff')})}
@@ -1020,7 +1020,7 @@ function drawTitle(){ctx.fillStyle='rgba(30,14,22,.35)';ctx.fillRect(0,0,W,H);
  if(G.ph=='title'&&Math.floor(G.t*2)%2)tx('タップ / スペースキーで スタート',W/2,200,14,'#ffd23f','center');
  if(!G.dlg){tx('試作版　STAGE 2　アジュール・オリゾンまで 遊べます',W/2,222,11,'#fff','center');if(hi)tx('HI SCORE '+hi,W/2,240,10,'#ffd9e0','center')}}
 function drawEnd(){ctx.fillStyle='rgba(20,8,14,.6)';ctx.fillRect(0,0,W,H);const ok=G.ph=='clear';
- tx(ok?(G.cont?'つづく':'STAGE CLEAR'):'GAME OVER',W/2,82,32,ok?'#ffd23f':'#ff5b7a','center');tx('SCORE '+G.score,W/2,122,15,'#fff','center');tx('HI SCORE '+Math.max(hi,G.score),W/2,142,12,'#ffd9e0','center');if(G.cont)tx(G.cont==2?'ラピスマーキスの 屋敷へ……（続きは 次回の 更新で）':'海竜騎士を 追って、海の 中へ……（続きは 次回の 更新で）',W/2,166,10,'#bfefff','center');
+ tx(ok?'STAGE CLEAR':'GAME OVER',W/2,82,32,ok?'#ffd23f':'#ff5b7a','center');tx('SCORE '+G.score,W/2,122,15,'#fff','center');tx('HI SCORE '+Math.max(SAVE.hs[STG]||0,G.score),W/2,142,12,'#ffd9e0','center');
  
  if(G.wait<=0&&Math.floor(G.t*2)%2)tx(ok?'タップで 世界地図へ':(G.bossReached?(STG==2?(S2CP=='boss'?'タップで ボス戦から やり直す':'タップで 海の中から やり直す'):'タップで 女王戦から やり直す'):'タップで やり直す'),W/2,190,13,'#ffd23f','center');if(!ok&&G.wait<=0)button(MB.home,false)}
 
@@ -1066,7 +1066,7 @@ function drawHome(){
  {const n=NODES[G.msel];ctx.save();ctx.translate(n.x,n.y-27+Math.sin(G.t*3)*2);ctx.scale(.6,.6);const tr=G.ship.trail;G.ship.trail=0;drawShip(0,0,1,0,G.t);G.ship.trail=tr;ctx.restore()}
  const n=NODES[G.msel];ctx.fillStyle='rgba(30,16,24,.85)';rr(14,204,W-166,54,6);
  tx(n.n,24,216,13,n.open?n.col:'#bbb');
- if(n.open){tx(SAVE.cl[G.msel+1]?'クリア済み　HI SCORE '+hi:G.msel==1?'海の上の 吸色装置を 壊せ（第1部・試作）':'コロール団の 吸色装置を 壊し、女王を 倒せ',24,234,10,'#fff');tx('パレット：',24,249,10,'#cfc6cc');(G.msel==1&&!SAVE.cl[2]?['s','a','l','w']:SAVE.pal).forEach((c,i)=>dropIcon(c,86+i*16,250))}
+ if(n.open){tx(SAVE.cl[G.msel+1]?'クリア済み　HI SCORE '+(SAVE.hs[G.msel+1]||'ーー'):G.msel==1?'吸色装置を 壊し、ラピスマーキスを 倒せ':'コロール団の 吸色装置を 壊し、女王を 倒せ',24,234,10,'#fff');tx('パレット：',24,249,10,'#cfc6cc');(G.msel==1&&!SAVE.cl[2]?['s','a','l','w']:SAVE.pal).forEach((c,i)=>dropIcon(c,86+i*16,250))}
  else tx(G.msgT>0?'まだ 行けません（準備中）':'準備中',24,236,11,G.msgT>0?'#ff8aa0':'#cfc6cc');
  button(MB.go,n.open);button(MB.pal,false)}
 function drawPal(){
@@ -1103,7 +1103,7 @@ function draw(){
  }
  for(const f of G.fx){const x=sxOf(f.x);if(f.k=='flk'){drawFlake(f,x);continue}if(f.k=='spc'){drawSpc(f,x);continue}if(f.k=='spl'||f.k=='mz'){drawFx(f,x);continue}if(f.k=='zap'||f.k=='vine'||f.k=='ring'||f.k=='wave'||f.k=='lf'||f.k=='qp'){drawSpecial(f,x);continue}ctx.globalAlpha=Math.min(1,f.l/f.m*1.5);if(f.k=='txt')tx(f.s,x,f.y,10,f.c,'center');else if(f.k=='cit'){const ci=Math.max(0,['#ff5b7a','#ffd23f','#ff8a3d','#c46bff'].indexOf(f.c));spr('cc'+ci,x-9,f.y-11,0)}else if(f.k=='petal')drawPetal(f,x);else if(f.k=='spr'){const q=SPR[f.s];if(q){ctx.save();ctx.translate(Math.round(x),Math.round(f.y));ctx.rotate(f.a*.6);if(f.sc)ctx.scale(f.sc,f.sc);ctx.drawImage(q.im,-(q.im.width>>1),-(q.im.height>>1));ctx.restore()}}else drawSpark(f,x);ctx.globalAlpha=1}
  if(G.mq&&G.mq.wf>0){ctx.fillStyle=`rgba(255,255,255,${G.mq.wf})`;ctx.fillRect(-10,-10,W+20,H+20)}
- if(G.dive||G.uwFade>0||G.cont&&G.ph=='clear'){const a=G.dive?(G.dive.up?clamp((G.dive.t-1.1)/1.6,0,1):G.dive.sp?clamp((G.dive.t-G.dive.spT-.2)/1.1,0,1):0):G.uwFade>0&&G.ph!='clear'?G.uwFade:1;ctx.fillStyle=`rgba(18,52,120,${a*.92})`;ctx.fillRect(-10,-10,W+20,H+20)}
+ if(G.dive||G.uwFade>0){const a=G.dive?(G.dive.up?clamp((G.dive.t-1.1)/1.6,0,1):G.dive.sp?clamp((G.dive.t-G.dive.spT-.2)/1.1,0,1):0):G.uwFade>0&&G.ph!='clear'?G.uwFade:1;ctx.fillStyle=`rgba(18,52,120,${a*.92})`;ctx.fillRect(-10,-10,W+20,H+20)}
  ctx.setTransform(S,0,0,S,0,0);
  if(G.ph=='title'||G.ph=='story')drawTitle();else if(G.ph=='home')drawHome();else if(G.ph=='pal')drawPal();else drawHUD();
  if(G.banner)drawBanner();
